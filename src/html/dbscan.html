@@ -91,5 +91,19 @@
           <li>Slow on very large datasets</li>
         </ul>
       </div>
+
+      <div class="box example" style="margin-top: 2rem;">
+        <span class="box-title">Python Implementation (scikit-learn)</span>
+        <pre><code><span class="comment"># Import the DBSCAN class from the scikit-learn clustering module</span>
+<span class="keyword">from</span> sklearn.cluster <span class="keyword">import</span> DBSCAN
+
+<span class="comment"># Initialize the DBSCAN model with eps radius of 0.5 and min_samples of 5</span>
+dbscan = <span class="function">DBSCAN</span>(eps=<span class="number">0.5</span>, min_samples=<span class="number">5</span>)
+
+<span class="comment"># Fit the model to our data 'X' and get the cluster labels directly</span>
+<span class="comment"># Points assigned a label of -1 are considered noise/outliers</span>
+labels = dbscan.<span class="function">fit_predict</span>(X)</code></pre>
+      </div>
+
     </div>
   </section>

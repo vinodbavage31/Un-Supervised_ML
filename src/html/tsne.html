@@ -98,5 +98,22 @@
           </tbody>
         </table>
       </div>
+
+      <div class="box example" style="margin-top: 2rem;">
+        <span class="box-title">Python Implementation (scikit-learn)</span>
+        <pre><code><span class="comment"># Import the TSNE class from scikit-learn's manifold module</span>
+<span class="keyword">from</span> sklearn.manifold <span class="keyword">import</span> TSNE
+
+<span class="comment"># Initialize the t-SNE model to project into 2 dimensions with a perplexity of 30</span>
+tsne = <span class="function">TSNE</span>(n_components=<span class="number">2</span>, perplexity=<span class="number">30</span>, random_state=<span class="number">42</span>)
+
+<span class="comment"># Fit the model to our data 'X' and transform it all at once</span>
+<span class="comment"># Note: t-SNE has an initial PCA step built in by default in modern scikit-learn</span>
+X_tsne = tsne.<span class="function">fit_transform</span>(X)
+
+<span class="comment"># X_tsne now contains the 2D coordinates for plotting</span>
+<span class="comment"># Warning: t-SNE has no 'transform' method for new data points!</span></code></pre>
+      </div>
+
     </div>
   </section>

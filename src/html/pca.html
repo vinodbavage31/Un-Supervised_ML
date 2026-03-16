@@ -47,5 +47,27 @@
           <li>Not suitable for visualization of complex non-linear structure (use t-SNE instead)</li>
         </ul>
       </div>
+
+      <div class="box example" style="margin-top: 2rem;">
+        <span class="box-title">Python Implementation (scikit-learn)</span>
+        <pre><code><span class="comment"># Import the PCA class and StandardScaler for scaling the data first</span>
+<span class="keyword">from</span> sklearn.decomposition <span class="keyword">import</span> PCA
+<span class="keyword">from</span> sklearn.preprocessing <span class="keyword">import</span> StandardScaler
+
+<span class="comment"># Step 1: Initialize the scaler</span>
+scaler = <span class="function">StandardScaler</span>()
+<span class="comment"># Fit the scaler to our data and transform it</span>
+X_scaled = scaler.<span class="function">fit_transform</span>(X)
+
+<span class="comment"># Step 2: Initialize PCA to keep 2 principal components</span>
+pca = <span class="function">PCA</span>(n_components=<span class="number">2</span>)
+
+<span class="comment"># Fit PCA to the SCALED data and transform it down to 2 dimensions</span>
+X_pca = pca.<span class="function">fit_transform</span>(X_scaled)
+
+<span class="comment"># Get the explained variance ratio (how much information each component holds)</span>
+variance_ratio = pca.explained_variance_ratio_</code></pre>
+      </div>
+
     </div>
   </section>

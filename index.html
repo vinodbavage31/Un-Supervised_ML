@@ -278,6 +278,28 @@ th {
   .stepper-controls { flex-wrap: wrap; }
 }
 
+/* Code Blocks */
+pre {
+  background-color: #2D2D2D;
+  color: #F8F8F2;
+  padding: 1.5rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.95rem;
+  margin: 1rem 0 2rem;
+  border-left: 4px solid var(--teal);
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+code {
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+.comment { color: #8F9D6A; font-style: italic; }
+.keyword { color: #E28964; font-weight: bold; }
+.function { color: #DAD085; }
+.string { color: #65B042; }
+.number { color: #3387CC; }
+
   </style>
 </head>
 <body>
@@ -450,6 +472,25 @@ th {
           <li>Must specify K in advance</li>
         </ul>
       </div>
+
+      <div class="box example" style="margin-top: 2rem;">
+        <span class="box-title">Python Implementation (scikit-learn)</span>
+        <pre><code><span class="comment"># Import the KMeans class from the scikit-learn clustering module</span>
+<span class="keyword">from</span> sklearn.cluster <span class="keyword">import</span> KMeans
+
+<span class="comment"># Create a KMeans model instance, asking it to find 3 clusters</span>
+kmeans = <span class="function">KMeans</span>(n_clusters=<span class="number">3</span>, random_state=<span class="number">42</span>)
+
+<span class="comment"># Feed our data 'X' into the model to compute the clusters</span>
+kmeans.<span class="function">fit</span>(X)
+
+<span class="comment"># Get the computed cluster assignments for every data point</span>
+labels = kmeans.labels_
+
+<span class="comment"># Get the coordinates of the newly found cluster centers</span>
+centroids = kmeans.cluster_centers_</code></pre>
+      </div>
+
     </div>
   </section>
 
@@ -546,6 +587,20 @@ th {
           <li>Slow on very large datasets</li>
         </ul>
       </div>
+
+      <div class="box example" style="margin-top: 2rem;">
+        <span class="box-title">Python Implementation (scikit-learn)</span>
+        <pre><code><span class="comment"># Import the DBSCAN class from the scikit-learn clustering module</span>
+<span class="keyword">from</span> sklearn.cluster <span class="keyword">import</span> DBSCAN
+
+<span class="comment"># Initialize the DBSCAN model with eps radius of 0.5 and min_samples of 5</span>
+dbscan = <span class="function">DBSCAN</span>(eps=<span class="number">0.5</span>, min_samples=<span class="number">5</span>)
+
+<span class="comment"># Fit the model to our data 'X' and get the cluster labels directly</span>
+<span class="comment"># Points assigned a label of -1 are considered noise/outliers</span>
+labels = dbscan.<span class="function">fit_predict</span>(X)</code></pre>
+      </div>
+
     </div>
   </section>
 
@@ -632,6 +687,26 @@ th {
           <li><strong>Average linkage:</strong> average distance between all point pairs</li>
         </ul>
       </div>
+
+      <div class="box example" style="margin-top: 2rem;">
+        <span class="box-title">Python Implementation (scikit-learn & SciPy)</span>
+        <pre><code><span class="comment"># Import the AgglomerativeClustering class from scikit-learn</span>
+<span class="keyword">from</span> sklearn.cluster <span class="keyword">import</span> AgglomerativeClustering
+
+<span class="comment"># Initialize the model to find 3 clusters using the 'ward' linkage method</span>
+hc = <span class="function">AgglomerativeClustering</span>(n_clusters=<span class="number">3</span>, linkage=<span class="string">'ward'</span>)
+
+<span class="comment"># Fit the model to our data 'X' and get the cluster labels</span>
+labels = hc.<span class="function">fit_predict</span>(X)
+
+<span class="comment"># Note: If you want to plot a dendrogram instead, you use SciPy</span>
+<span class="keyword">from</span> scipy.cluster.hierarchy <span class="keyword">import</span> dendrogram, linkage
+<span class="comment"># Compute the linkage matrix Z</span>
+Z = <span class="function">linkage</span>(X, <span class="string">'ward'</span>)
+<span class="comment"># Plot the dendrogram</span>
+<span class="function">dendrogram</span>(Z)</code></pre>
+      </div>
+
     </div>
   </section>
 
@@ -703,6 +778,25 @@ th {
           <li><strong>Use GMM when:</strong> clusters overlap, need probability scores, clusters have different sizes/shapes.</li>
         </ul>
       </div>
+
+      <div class="box example" style="margin-top: 2rem;">
+        <span class="box-title">Python Implementation (scikit-learn)</span>
+        <pre><code><span class="comment"># Import the GaussianMixture class from the scikit-learn mixture module</span>
+<span class="keyword">from</span> sklearn.mixture <span class="keyword">import</span> GaussianMixture
+
+<span class="comment"># Initialize the GMM model with 3 mixed components</span>
+gmm = <span class="function">GaussianMixture</span>(n_components=<span class="number">3</span>, random_state=<span class="number">42</span>)
+
+<span class="comment"># Fit the model to our data 'X' to learn the gaussian distributions</span>
+gmm.<span class="function">fit</span>(X)
+
+<span class="comment"># Get the 'hard' assignments (the most likely cluster for each point)</span>
+labels = gmm.<span class="function">predict</span>(X)
+
+<span class="comment"># Get the 'soft' assignments (the probability of each point belonging to each cluster)</span>
+probabilities = gmm.<span class="function">predict_proba</span>(X)</code></pre>
+      </div>
+
     </div>
   </section>
 
@@ -755,6 +849,28 @@ th {
           <li>Not suitable for visualization of complex non-linear structure (use t-SNE instead)</li>
         </ul>
       </div>
+
+      <div class="box example" style="margin-top: 2rem;">
+        <span class="box-title">Python Implementation (scikit-learn)</span>
+        <pre><code><span class="comment"># Import the PCA class and StandardScaler for scaling the data first</span>
+<span class="keyword">from</span> sklearn.decomposition <span class="keyword">import</span> PCA
+<span class="keyword">from</span> sklearn.preprocessing <span class="keyword">import</span> StandardScaler
+
+<span class="comment"># Step 1: Initialize the scaler</span>
+scaler = <span class="function">StandardScaler</span>()
+<span class="comment"># Fit the scaler to our data and transform it</span>
+X_scaled = scaler.<span class="function">fit_transform</span>(X)
+
+<span class="comment"># Step 2: Initialize PCA to keep 2 principal components</span>
+pca = <span class="function">PCA</span>(n_components=<span class="number">2</span>)
+
+<span class="comment"># Fit PCA to the SCALED data and transform it down to 2 dimensions</span>
+X_pca = pca.<span class="function">fit_transform</span>(X_scaled)
+
+<span class="comment"># Get the explained variance ratio (how much information each component holds)</span>
+variance_ratio = pca.explained_variance_ratio_</code></pre>
+      </div>
+
     </div>
   </section>
 
@@ -858,6 +974,23 @@ th {
           </tbody>
         </table>
       </div>
+
+      <div class="box example" style="margin-top: 2rem;">
+        <span class="box-title">Python Implementation (scikit-learn)</span>
+        <pre><code><span class="comment"># Import the TSNE class from scikit-learn's manifold module</span>
+<span class="keyword">from</span> sklearn.manifold <span class="keyword">import</span> TSNE
+
+<span class="comment"># Initialize the t-SNE model to project into 2 dimensions with a perplexity of 30</span>
+tsne = <span class="function">TSNE</span>(n_components=<span class="number">2</span>, perplexity=<span class="number">30</span>, random_state=<span class="number">42</span>)
+
+<span class="comment"># Fit the model to our data 'X' and transform it all at once</span>
+<span class="comment"># Note: t-SNE has an initial PCA step built in by default in modern scikit-learn</span>
+X_tsne = tsne.<span class="function">fit_transform</span>(X)
+
+<span class="comment"># X_tsne now contains the 2D coordinates for plotting</span>
+<span class="comment"># Warning: t-SNE has no 'transform' method for new data points!</span></code></pre>
+      </div>
+
     </div>
   </section>
 
@@ -897,6 +1030,7 @@ th {
     <div class="container">
       <h3>Unsupervised Learning Hub</h3>
       <p style="color: #9AA0A6;">An interactive educational reference</p>
+      <p style="color: #9AA0A6; margin-top: 15px; font-size: 0.95em;">Created by <strong>Vinod Bavage</strong> at <strong>Accelyzei</strong></p>
     </div>
   </footer>
 

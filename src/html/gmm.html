@@ -66,5 +66,24 @@
           <li><strong>Use GMM when:</strong> clusters overlap, need probability scores, clusters have different sizes/shapes.</li>
         </ul>
       </div>
+
+      <div class="box example" style="margin-top: 2rem;">
+        <span class="box-title">Python Implementation (scikit-learn)</span>
+        <pre><code><span class="comment"># Import the GaussianMixture class from the scikit-learn mixture module</span>
+<span class="keyword">from</span> sklearn.mixture <span class="keyword">import</span> GaussianMixture
+
+<span class="comment"># Initialize the GMM model with 3 mixed components</span>
+gmm = <span class="function">GaussianMixture</span>(n_components=<span class="number">3</span>, random_state=<span class="number">42</span>)
+
+<span class="comment"># Fit the model to our data 'X' to learn the gaussian distributions</span>
+gmm.<span class="function">fit</span>(X)
+
+<span class="comment"># Get the 'hard' assignments (the most likely cluster for each point)</span>
+labels = gmm.<span class="function">predict</span>(X)
+
+<span class="comment"># Get the 'soft' assignments (the probability of each point belonging to each cluster)</span>
+probabilities = gmm.<span class="function">predict_proba</span>(X)</code></pre>
+      </div>
+
     </div>
   </section>

@@ -55,5 +55,24 @@
           <li>Must specify K in advance</li>
         </ul>
       </div>
+
+      <div class="box example" style="margin-top: 2rem;">
+        <span class="box-title">Python Implementation (scikit-learn)</span>
+        <pre><code><span class="comment"># Import the KMeans class from the scikit-learn clustering module</span>
+<span class="keyword">from</span> sklearn.cluster <span class="keyword">import</span> KMeans
+
+<span class="comment"># Create a KMeans model instance, asking it to find 3 clusters</span>
+kmeans = <span class="function">KMeans</span>(n_clusters=<span class="number">3</span>, random_state=<span class="number">42</span>)
+
+<span class="comment"># Feed our data 'X' into the model to compute the clusters</span>
+kmeans.<span class="function">fit</span>(X)
+
+<span class="comment"># Get the computed cluster assignments for every data point</span>
+labels = kmeans.labels_
+
+<span class="comment"># Get the coordinates of the newly found cluster centers</span>
+centroids = kmeans.cluster_centers_</code></pre>
+      </div>
+
     </div>
   </section>

@@ -269,3 +269,25 @@ th {
   .slider-container { flex-direction: column; align-items: flex-start; gap: 5px; }
   .stepper-controls { flex-wrap: wrap; }
 }
+
+/* Code Blocks */
+pre {
+  background-color: #2D2D2D;
+  color: #F8F8F2;
+  padding: 1.5rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.95rem;
+  margin: 1rem 0 2rem;
+  border-left: 4px solid var(--teal);
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+code {
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+.comment { color: #8F9D6A; font-style: italic; }
+.keyword { color: #E28964; font-weight: bold; }
+.function { color: #DAD085; }
+.string { color: #65B042; }
+.number { color: #3387CC; }

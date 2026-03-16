@@ -81,5 +81,25 @@
           <li><strong>Average linkage:</strong> average distance between all point pairs</li>
         </ul>
       </div>
+
+      <div class="box example" style="margin-top: 2rem;">
+        <span class="box-title">Python Implementation (scikit-learn & SciPy)</span>
+        <pre><code><span class="comment"># Import the AgglomerativeClustering class from scikit-learn</span>
+<span class="keyword">from</span> sklearn.cluster <span class="keyword">import</span> AgglomerativeClustering
+
+<span class="comment"># Initialize the model to find 3 clusters using the 'ward' linkage method</span>
+hc = <span class="function">AgglomerativeClustering</span>(n_clusters=<span class="number">3</span>, linkage=<span class="string">'ward'</span>)
+
+<span class="comment"># Fit the model to our data 'X' and get the cluster labels</span>
+labels = hc.<span class="function">fit_predict</span>(X)
+
+<span class="comment"># Note: If you want to plot a dendrogram instead, you use SciPy</span>
+<span class="keyword">from</span> scipy.cluster.hierarchy <span class="keyword">import</span> dendrogram, linkage
+<span class="comment"># Compute the linkage matrix Z</span>
+Z = <span class="function">linkage</span>(X, <span class="string">'ward'</span>)
+<span class="comment"># Plot the dendrogram</span>
+<span class="function">dendrogram</span>(Z)</code></pre>
+      </div>
+
     </div>
   </section>
