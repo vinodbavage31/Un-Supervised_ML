@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unsupervised Learning — Find Patterns Without Labels</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+:root {
+  --teal: #1D9E75;
+  --purple: #534AB7;
+  --coral: #D85A30;
+  --amber: #BA7517;
+  --text-dark: #202124;
+  --text-light: #5F6368;
+  --bg-color: #FFFFFF;
+  --bg-nav: rgba(255, 255, 255, 0.95);
+  --border-color: #E0E0E0;
+  --box-bg: #F8F9FA;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  background-color: var(--bg-color);
+  color: var(--text-dark);
+  line-height: 1.6;
+  font-size: 18px;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+
+h1 { font-size: 3rem; letter-spacing: -0.05em; }
+h2 { font-size: 2.25rem; margin-top: 2rem; border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem; }
+h3 { font-size: 1.5rem; margin-top: 1.5rem; }
+
+p {
+  margin-bottom: 1.5rem;
+  color: var(--text-dark);
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Navigation */
+nav {
+  position: sticky;
+  top: 0;
+  background-color: var(--bg-nav);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-color);
+  z-index: 1000;
+  padding: 15px 0;
+}
+
+nav .container {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+nav a {
+  text-decoration: none;
+  color: var(--text-light);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: color 0.2s ease;
+}
+
+nav a:hover { color: var(--text-dark); }
+nav a.active { color: var(--teal); }
+
+/* Sections */
+section {
+  padding: 80px 0;
+}
+
+.hero {
+  text-align: center;
+  padding: 120px 0 80px;
+}
+
+.hero h1 {
+  margin-bottom: 0.5rem;
+}
+
+.hero .subheadline {
+  font-size: 1.5rem;
+  color: var(--text-light);
+  margin-bottom: 2rem;
+}
+
+.analogy {
+  font-size: 1.2rem;
+  font-style: italic;
+  color: var(--text-light);
+  max-width: 700px;
+  margin: 0 auto 3rem;
+  border-left: 4px solid var(--amber);
+  padding-left: 1.5rem;
+  text-align: left;
+}
+
+/* Info Boxes */
+.box {
+  background-color: var(--box-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.box-title {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.box.key-point { border-left: 6px solid var(--teal); }
+.box.example { border-left: 6px solid var(--amber); }
+.box.warning, .box.limitations { border-left: 6px solid var(--coral); background-color: #FFF5F2; }
+.box.warning .box-title, .box.limitations .box-title { color: var(--coral); }
+.box.comparison { border-left: 6px solid var(--purple); }
+
+/* Playgrounds */
+.playground {
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 2rem;
+  margin: 2rem 0;
+  background-color: #fff;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.playground-instruction {
+  font-size: 0.9rem;
+  color: var(--text-light);
+  text-align: center;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Stepper */
+.stepper-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  margin-top: 1rem;
+}
+.stepper-dots {
+  display: flex;
+  gap: 8px;
+}
+.stepper-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--border-color);
+  transition: background-color 0.3s ease;
+}
+.stepper-dot.active { background-color: var(--teal); }
+
+button {
+  background-color: var(--teal);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.1s ease;
+}
+button:hover { opacity: 0.9; }
+button:active { transform: scale(0.98); }
+button:disabled { background-color: var(--border-color); cursor: not-allowed; }
+button.secondary { background-color: var(--bg-color); color: var(--text-dark); border: 1px solid var(--border-color); }
+
+/* Sliders */
+.slider-container {
+  margin: 1.5rem 0;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.slider-container label {
+  font-weight: 600;
+  min-width: 120px;
+}
+input[type="range"] {
+  flex-grow: 1;
+  accent-color: var(--teal);
+}
+
+/* Canvas/SVG wrappers */
+figure {
+  margin: 2rem 0;
+  text-align: center;
+}
+figcaption {
+  font-size: 0.9rem;
+  color: var(--text-light);
+  margin-top: 0.5rem;
+}
+
+canvas, svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.flex-row {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.flex-col {
+  flex: 1;
+  min-width: 300px;
+}
+.flex-row.center {
+  align-items: center;
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2rem 0;
+}
+th, td {
+  padding: 12px 15px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+}
+th {
+  background-color: var(--box-bg);
+  font-weight: 600;
+}
+
+.chart-container {
+  position: relative;
+  height: 300px;
+  width: 100%;
+  margin-bottom: 1.5rem;
+}
+
+/* Animations */
+.smooth-transition {
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (max-width: 768px) {
+  h1 { font-size: 2.25rem; }
+  h2 { font-size: 1.75rem; }
+  .slider-container { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .stepper-controls { flex-wrap: wrap; }
+}
+
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="container">
+      <a href="#overview">Overview</a>
+      <a href="#kmeans">K-Means</a>
+      <a href="#dbscan">DBSCAN</a>
+      <a href="#hierarchical">Hierarchical</a>
+      <a href="#gmm">GMM</a>
+      <a href="#pca">PCA</a>
+      <a href="#tsne">t-SNE</a>
+    </div>
+  </nav>
+
+  <section id="hero" class="hero">
+    <div class="container">
+      <h1>Unsupervised Learning — Find Patterns Without Labels</h1>
+      <p class="subheadline">An interactive guide to clustering and dimensionality reduction with live playgrounds</p>
+      
+      <p class="analogy">
+        Imagine you walk into a library with 10,000 unsorted books. You'd naturally group them — these look like crime novels, these are textbooks. Nobody told you the categories. You found them yourself. That's unsupervised learning.
+      </p>
+
+      <figure>
+        <svg id="hero-svg" width="600" height="200" viewBox="0 0 600 200">
+          <!-- Left side: gray dots -->
+          <g id="hero-dots-raw" transform="translate(100, 100)"></g>
+          <!-- Arrow -->
+          <path d="M 250,100 L 350,100 M 340,90 L 350,100 L 340,110" stroke="#E0E0E0" stroke-width="4" fill="none" />
+          <!-- Right side: colored dots -->
+          <g id="hero-dots-clustered" transform="translate(450, 100)"></g>
+        </svg>
+      </figure>
+    </div>
+  </section>
+
+  <section id="overview">
+    <div class="container">
+      <h2>What is Clustering?</h2>
+      <p>
+        Clustering is the task of dividing the population or data points into a number of groups such that data points in the same groups are more similar to other data points in the same group than those in other groups. In simple words, the aim is to segregate groups with similar traits and assign them into clusters.
+      </p>
+
+      <div class="box example">
+        <span class="box-title">Real World Examples</span>
+        <ul>
+          <li><strong>Spotify</strong> grouping listeners by their music taste to recommend personalized playlists.</li>
+          <li><strong>Zomato</strong> segmenting users based on ordering behavior to send targeted discounts.</li>
+          <li><strong>Hospitals</strong> grouping patients by symptoms to identify previously unknown disease variants.</li>
+        </ul>
+      </div>
+
+      <figure>
+        <svg width="600" height="200" viewBox="0 0 600 200">
+          <text x="120" y="30" text-anchor="middle" fill="#5F6368" font-size="14" font-weight="600">Raw Unlabeled Data</text>
+          <!-- Raw cluster 1 -->
+          <circle cx="100" cy="80" r="4" fill="#E0E0E0"/>
+          <circle cx="115" cy="90" r="4" fill="#E0E0E0"/>
+          <circle cx="90" cy="100" r="4" fill="#E0E0E0"/>
+          <circle cx="125" cy="75" r="4" fill="#E0E0E0"/>
+          <circle cx="110" cy="110" r="4" fill="#E0E0E0"/>
+          
+          <!-- Raw cluster 2 -->
+          <circle cx="70" cy="140" r="4" fill="#E0E0E0"/>
+          <circle cx="85" cy="150" r="4" fill="#E0E0E0"/>
+          <circle cx="60" cy="160" r="4" fill="#E0E0E0"/>
+          <circle cx="95" cy="145" r="4" fill="#E0E0E0"/>
+          <circle cx="75" cy="170" r="4" fill="#E0E0E0"/>
+          
+          <!-- Raw cluster 3 -->
+          <circle cx="150" cy="130" r="4" fill="#E0E0E0"/>
+          <circle cx="165" cy="140" r="4" fill="#E0E0E0"/>
+          <circle cx="140" cy="150" r="4" fill="#E0E0E0"/>
+          <circle cx="175" cy="125" r="4" fill="#E0E0E0"/>
+          <circle cx="160" cy="160" r="4" fill="#E0E0E0"/>
+
+          <path d="M 250,100 L 350,100 M 340,90 L 350,100 L 340,110" stroke="#E0E0E0" stroke-width="4" fill="none" />
+
+          <text x="470" y="30" text-anchor="middle" fill="#5F6368" font-size="14" font-weight="600">After Clustering</text>
+          
+          <!-- Clustered 1 -->
+          <ellipse cx="105" cy="91" rx="35" ry="30" fill="none" stroke="#1D9E75" stroke-dasharray="4" stroke-width="2"/>
+          <circle cx="450" cy="80" r="4" fill="#1D9E75"/>
+          <circle cx="465" cy="90" r="4" fill="#1D9E75"/>
+          <circle cx="440" cy="100" r="4" fill="#1D9E75"/>
+          <circle cx="475" cy="75" r="4" fill="#1D9E75"/>
+          <circle cx="460" cy="110" r="4" fill="#1D9E75"/>
+          
+          <!-- Clustered 2 -->
+          <ellipse cx="75" cy="153" rx="35" ry="30" fill="none" stroke="#D85A30" stroke-dasharray="4" stroke-width="2" transform="translate(350, 0)"/>
+          <circle cx="420" cy="140" r="4" fill="#D85A30"/>
+          <circle cx="435" cy="150" r="4" fill="#D85A30"/>
+          <circle cx="410" cy="160" r="4" fill="#D85A30"/>
+          <circle cx="445" cy="145" r="4" fill="#D85A30"/>
+          <circle cx="425" cy="170" r="4" fill="#D85A30"/>
+          
+          <!-- Clustered 3 -->
+          <ellipse cx="155" cy="141" rx="35" ry="30" fill="none" stroke="#534AB7" stroke-dasharray="4" stroke-width="2" transform="translate(350, 0)"/>
+          <circle cx="500" cy="130" r="4" fill="#534AB7"/>
+          <circle cx="515" cy="140" r="4" fill="#534AB7"/>
+          <circle cx="490" cy="150" r="4" fill="#534AB7"/>
+          <circle cx="525" cy="125" r="4" fill="#534AB7"/>
+          <circle cx="510" cy="160" r="4" fill="#534AB7"/>
+        </svg>
+      </figure>
+
+      <div class="box key-point">
+        <span class="box-title">The Golden Rule of Clustering</span>
+        Points within a group are similar to each other. Points in different groups are different from each other. The algorithm finds this structure on its own.
+      </div>
+    </div>
+  </section>
+
+  <section id="kmeans">
+    <div class="container">
+      <h2>K-Means Clustering</h2>
+      <p>K-Means is the most fundamental clustering algorithm. You tell it how many clusters (K) to find, and it discovers them by alternating between two steps until nothing changes.</p>
+      
+      <div class="box example">
+        <span class="box-title">Real World Example</span>
+        <strong>Zomato</strong> uses K-Means to segment millions of users into groups like <em>"weekend diners"</em>, <em>"daily lunch orderers"</em>, and <em>"late night snackers"</em> — then shows each group different promotions.
+      </div>
+
+      <div class="playground">
+        <div class="playground-instruction">Try it yourself — step through the K-Means algorithm</div>
+        <canvas id="kmeans-stepper-canvas" width="600" height="300"></canvas>
+        <div style="text-align: center; font-weight: 600; margin-top: 15px; min-height: 24px;" id="kmeans-step-label">K=3 cross markers placed randomly — just initial guesses</div>
+        <div class="stepper-controls">
+          <button id="kmeans-prev" disabled>Previous</button>
+          <div class="stepper-dots" id="kmeans-dots">
+            <div class="stepper-dot active"></div>
+            <div class="stepper-dot"></div>
+            <div class="stepper-dot"></div>
+            <div class="stepper-dot"></div>
+            <div class="stepper-dot"></div>
+          </div>
+          <button id="kmeans-next">Next</button>
+        </div>
+      </div>
+
+      <h3>How to choose K — the Elbow Method</h3>
+      <p>Plot inertia (total distance of all points to their centroid) against different values of K. The <em>elbow</em> — where the curve bends sharply — is the best K.</p>
+
+      <div class="playground">
+        <div class="playground-instruction">Try different K values to see the elbow emerge</div>
+        <div class="chart-container" style="height: 250px;">
+          <canvas id="elbowChart"></canvas>
+        </div>
+        <div class="slider-container">
+          <label for="k-slider">Try different K values: K = <span id="k-slider-val">3</span></label>
+          <input type="range" id="k-slider" min="1" max="8" value="3">
+        </div>
+        <canvas id="kmeans-dynamic-canvas" width="600" height="200"></canvas>
+      </div>
+
+      <h3>Silhouette Score</h3>
+      <p>The silhouette score measures how well each point fits its cluster vs the next nearest cluster. Range: -1 (wrong cluster) to +1 (perfect cluster). Aim for > 0.5.</p>
+      <div class="chart-container" style="height: 200px; max-width: 500px; margin: 0 auto;">
+        <canvas id="silhouetteChart"></canvas>
+      </div>
+
+      <div class="box limitations">
+        <span class="box-title">K-Means Limitations</span>
+        <ul>
+          <li>Fails on non-spherical/ring-shaped clusters</li>
+          <li>Sensitive to outliers</li>
+          <li>Random initialization can give different results (K-Means++ solves this)</li>
+          <li>Must specify K in advance</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="dbscan">
+    <div class="container">
+      <h2>DBSCAN</h2>
+      <p>DBSCAN (Density-Based Spatial Clustering of Applications with Noise) doesn't require you to specify K. It finds dense regions automatically and labels isolated points as noise. It works on clusters of any shape.</p>
+
+      <div class="flex-row">
+        <div class="box key-point flex-col">
+          <span class="box-title">Two Key Parameters</span>
+          <ul>
+            <li><strong>eps:</strong> the radius around each point to search for neighbors</li>
+            <li><strong>min_samples:</strong> minimum neighbors needed to form a dense core</li>
+          </ul>
+        </div>
+        <div class="box example flex-col">
+          <span class="box-title">Real World Example</span>
+          Detecting credit card fraud — genuine fraud patterns form dense clusters in unusual transaction space, surrounded by sparse normal transactions that DBSCAN correctly labels as noise.
+        </div>
+      </div>
+
+      <div class="playground">
+        <div class="playground-instruction">Try it yourself — drag the sliders to see how the algorithm responds</div>
+        <div class="flex-row">
+          <div class="flex-col">
+            <div class="slider-container">
+              <label for="eps-slider">eps: <span id="eps-val">0.4</span></label>
+              <input type="range" id="eps-slider" min="0.1" max="1.0" step="0.05" value="0.4">
+            </div>
+            <div class="slider-container">
+              <label for="min-samples-slider">min_samples: <span id="min-samples-val">4</span></label>
+              <input type="range" id="min-samples-slider" min="2" max="10" step="1" value="4">
+            </div>
+            <div style="margin-top: 1rem; font-weight: bold; color: var(--text-dark);">
+              Clusters found: <span id="dbscan-clusters-count">2</span> | Noise points: <span id="dbscan-noise-count">3</span>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-light); margin-top: 1rem;">
+              <em>Note: Too small eps &rarr; everything becomes noise. Too large eps &rarr; everything merges into one cluster.</em>
+            </p>
+          </div>
+          <div class="flex-col">
+            <canvas id="dbscan-canvas" width="400" height="300"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <h3>DBSCAN vs K-Means</h3>
+      <figure>
+        <svg width="600" height="250" viewBox="0 0 600 250">
+          <!-- Left side KMeans failure -->
+          <text x="150" y="20" text-anchor="middle" fill="#D85A30" font-weight="600">K-Means on ring data — wrong!</text>
+          <g transform="translate(150, 140)">
+            <!-- Outer Ring left half -->
+            <path d="M 0,-80 A 80 80 0 0 0 0,80" fill="none" stroke="#1D9E75" stroke-width="15" stroke-dasharray="2 10" stroke-linecap="round"/>
+            <!-- Inner blob left half -->
+            <path d="M 0,-20 A 20 20 0 0 0 0,20" fill="none" stroke="#1D9E75" stroke-width="15" stroke-dasharray="2 10" stroke-linecap="round"/>
+            
+            <!-- Outer Ring right half -->
+            <path d="M 0,-80 A 80 80 0 0 1 0,80" fill="none" stroke="#534AB7" stroke-width="15" stroke-dasharray="2 10" stroke-linecap="round"/>
+            <!-- Inner blob right half -->
+            <path d="M 0,-20 A 20 20 0 0 1 0,20" fill="none" stroke="#534AB7" stroke-width="15" stroke-dasharray="2 10" stroke-linecap="round"/>
+            
+            <line x1="0" y1="-100" x2="0" y2="100" stroke="#E0E0E0" stroke-width="2" stroke-dasharray="4"/>
+          </g>
+
+          <line x1="300" y1="40" x2="300" y2="240" stroke="#E0E0E0" stroke-width="1"/>
+
+          <!-- Right side DBSCAN success -->
+          <text x="450" y="20" text-anchor="middle" fill="#1D9E75" font-weight="600">DBSCAN — correct!</text>
+          <g transform="translate(450, 140)">
+            <!-- Outer Ring -->
+            <circle cx="0" cy="0" r="80" fill="none" stroke="#1D9E75" stroke-width="15" stroke-dasharray="2 10" stroke-linecap="round"/>
+            <!-- Inner blob -->
+            <circle cx="0" cy="0" r="20" fill="none" stroke="#534AB7" stroke-width="15" stroke-dasharray="2 10" stroke-linecap="round"/>
+            <!-- Noise points -->
+            <circle cx="-60" cy="-60" r="4" fill="#999"/>
+            <path d="M-64,-64 L-56,-56 M-64,-56 L-56,-64" stroke="#999" stroke-width="2"/>
+            
+            <circle cx="70" cy="50" r="4" fill="#999"/>
+            <path d="M66,46 L74,54 M66,54 L74,46" stroke="#999" stroke-width="2"/>
+            
+            <circle cx="-20" cy="90" r="4" fill="#999"/>
+            <path d="M-24,86 L-16,94 M-24,94 L-16,86" stroke="#999" stroke-width="2"/>
+          </g>
+        </svg>
+      </figure>
+
+      <div class="box limitations">
+        <span class="box-title">DBSCAN Limitations</span>
+        <ul>
+          <li>Struggles when clusters have very different densities</li>
+          <li>Sensitive to eps and min_samples choices</li>
+          <li>Slow on very large datasets</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="hierarchical">
+    <div class="container">
+      <h2>Hierarchical Clustering</h2>
+      <p>Hierarchical clustering builds a tree of nested clusters called a dendrogram. You don't need to decide K upfront — build the full tree, then "cut" it at whatever level gives the number of clusters you want.</p>
+
+      <div class="flex-row">
+        <div class="box key-point flex-col">
+          <span class="box-title">Two Approaches</span>
+          <ul>
+            <li><strong>Agglomerative (bottom-up):</strong> Start with each point as its own cluster, merge closest pairs repeatedly — most common.</li>
+            <li><strong>Divisive (top-down):</strong> Start with all points in one cluster, recursively split.</li>
+          </ul>
+        </div>
+        <div class="box example flex-col">
+          <span class="box-title">Real World Example</span>
+          Biologists use hierarchical clustering to group genes with similar expression patterns. The dendrogram shows which genes are closely related (merge low in the tree) and which are distant (merge near the top).
+        </div>
+      </div>
+
+      <div class="playground" id="hierarchical-playground">
+        <div class="playground-instruction">Try it yourself — move the cut level slider to change K</div>
+        <div class="slider-container">
+          <label for="cut-slider">Cut level</label>
+          <input type="range" id="cut-slider" min="0" max="100" value="80">
+        </div>
+        <div style="text-align: center; font-weight: bold; margin-bottom: 2rem;">
+          Clusters at this cut: <span id="cut-clusters">2</span>
+        </div>
+
+        <figure style="position: relative; max-width: 600px; margin: 0 auto;">
+          <svg id="dendrogram" width="600" height="300" viewBox="0 0 600 300">
+            <!-- 9 Leaf nodes (P1 - P9) -->
+            <g font-family="sans-serif" font-size="12" fill="#5F6368" text-anchor="middle">
+              <text x="50" y="280">P1</text>
+              <text x="100" y="280">P2</text>
+              <text x="150" y="280">P3</text>
+              
+              <text x="250" y="280">P4</text>
+              <text x="300" y="280">P5</text>
+              <text x="350" y="280">P6</text>
+              <text x="400" y="280">P7</text>
+              
+              <text x="500" y="280">P8</text>
+              <text x="550" y="280">P9</text>
+            </g>
+
+            <!-- Links -->
+            <g fill="none" stroke="#E0E0E0" stroke-width="3" id="dendro-links">
+              <!-- A cluster (P1, P2, P3) -->
+              <path class="link-A" d="M50,265 L50,220 L100,220 L100,265" />
+              <path class="link-A" d="M75,220 L75,180 L150,180 L150,265" />
+              
+              <!-- B cluster (P4, P5, P6, P7) -->
+              <path class="link-B" d="M250,265 L250,230 L300,230 L300,265" />
+              <path class="link-B" d="M350,265 L350,240 L400,240 L400,265" />
+              <path class="link-B" d="M275,230 L275,150 L375,150 L375,240" />
+              
+              <!-- C cluster (P8, P9) -->
+              <path class="link-C" d="M500,265 L500,160 L550,160 L550,265" />
+              
+              <!-- A + B merge -->
+              <path class="link-AB" d="M112.5,180 L112.5,90 L325,90 L325,150" />
+              
+              <!-- AB + C merge -->
+              <path class="link-ABC" d="M218.75,90 L218.75,30 L525,30 L525,160" />
+            </g>
+
+            <line id="cut-line" x1="0" y1="80" x2="600" y2="80" stroke="#D85A30" stroke-width="2" stroke-dasharray="8 4" />
+            
+            <text x="580" y="100" fill="#D85A30" font-size="12" text-anchor="end" opacity="0.5">cut here &rarr; K=3</text>
+            <text x="580" y="50" fill="#D85A30" font-size="12" text-anchor="end" opacity="0.5">cut here &rarr; K=2</text>
+          </svg>
+        </figure>
+      </div>
+
+      <div class="box">
+        <span class="box-title">Linkage Methods</span>
+        <ul>
+          <li><strong>Ward linkage:</strong> minimizes total variance — most commonly used</li>
+          <li><strong>Complete linkage:</strong> distance between farthest points</li>
+          <li><strong>Average linkage:</strong> average distance between all point pairs</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="gmm">
+    <div class="container">
+      <h2>Gaussian Mixture Models (GMM)</h2>
+      <p>K-Means forces every point to belong to exactly one cluster with 100% certainty — <em>hard assignment</em>. GMM gives each point a probability of belonging to each cluster — <em>soft assignment</em>. It models each cluster as a Gaussian (bell curve) distribution.</p>
+
+      <div class="analogy">
+        K-Means says: you ARE a budget shopper. GMM says: you are 70% budget shopper and 30% occasional splurger. GMM captures the uncertainty that K-Means ignores.
+      </div>
+
+      <figure>
+        <svg width="600" height="250" viewBox="0 0 600 250">
+          <text x="150" y="20" text-anchor="middle" fill="#5F6368" font-weight="600">K-Means — hard assignment</text>
+          <g transform="translate(150, 140)">
+            <ellipse cx="-40" cy="0" rx="60" ry="40" fill="none" stroke="#1D9E75" stroke-dasharray="4"/>
+            <ellipse cx="40" cy="0" rx="60" ry="40" fill="none" stroke="#534AB7" stroke-dasharray="4"/>
+            <circle cx="0" cy="0" r="6" fill="#1D9E75"/>
+            <path d="M 0,-10 L 0,-40 L -100,-40" stroke="#1D9E75" stroke-width="2" fill="none"/>
+            <text x="-105" y="-35" text-anchor="end" fill="#1D9E75" font-size="12" font-weight="600">forced into teal — 100%</text>
+          </g>
+
+          <line x1="300" y1="40" x2="300" y2="240" stroke="#E0E0E0" stroke-width="1"/>
+
+          <text x="450" y="20" text-anchor="middle" fill="#5F6368" font-weight="600">GMM — soft assignment</text>
+          <g transform="translate(450, 140)">
+            <ellipse cx="-40" cy="0" rx="60" ry="40" fill="#1D9E75" opacity="0.2"/>
+            <ellipse cx="40" cy="0" rx="60" ry="40" fill="#534AB7" opacity="0.2"/>
+            
+            <circle cx="0" cy="0" r="12" fill="#534AB7" clip-path="url(#gmm-clip)"/>
+            <circle cx="0" cy="0" r="12" fill="#1D9E75"/>
+            <path d="M 0,-15 L 0,-40 L 10,-40" stroke="#5F6368" stroke-width="2" fill="none"/>
+            <text x="15" y="-35" fill="#5F6368" font-size="12" font-weight="600">65% Teal / 35% Purple</text>
+            
+            <!-- Custom pie wedge for the point -->
+            <path d="M 0,0 L 0,-12 A 12,12 0 0,1 11.4,3.7 Z" fill="#534AB7"/>
+          </g>
+        </svg>
+      </figure>
+
+      <div class="playground" id="gmm-playground">
+        <div class="playground-instruction">Try it yourself — increase overlap to see probabilities become uncertain</div>
+        <div class="slider-container">
+          <label for="overlap-slider">Overlap amount</label>
+          <input type="range" id="overlap-slider" min="0" max="100" value="0">
+        </div>
+        <canvas id="gmm-canvas" width="600" height="200"></canvas>
+        <table id="gmm-table">
+          <thead>
+            <tr>
+              <th>Point</th>
+              <th>P(Teal)</th>
+              <th>P(Purple)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Point 1 (Left)</td><td id="p1-teal">100%</td><td id="p1-purple">0%</td></tr>
+            <tr><td>Point 2 (Border)</td><td id="p2-teal">95%</td><td id="p2-purple">5%</td></tr>
+            <tr><td>Point 3 (Right)</td><td id="p3-teal">0%</td><td id="p3-purple">100%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box comparison">
+        <span class="box-title">GMM vs K-Means</span>
+        <ul>
+          <li><strong>Use K-Means when:</strong> clusters don't overlap, need speed, large data.</li>
+          <li><strong>Use GMM when:</strong> clusters overlap, need probability scores, clusters have different sizes/shapes.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="pca">
+    <div class="container">
+      <h2>Principal Component Analysis (PCA)</h2>
+      <p>PCA is the most important dimensionality reduction technique. When your dataset has hundreds of features, most are redundant or noisy. PCA finds the directions of maximum variance and projects data onto them, creating a smaller set of features that capture most of the information.</p>
+
+      <div class="analogy">
+        A 3D object casts a 2D shadow. The shadow loses some information but you can still recognize the object. PCA is like choosing the best angle to cast that shadow — the angle that preserves the most recognizable shape.
+      </div>
+
+      <div class="box example">
+        <span class="box-title">Real World Example</span>
+        In genomics, patients have 20,000 gene expression values. PCA compresses this to 2-3 principal components that capture most of the variance, making it possible to visualize and cluster patients.
+      </div>
+
+      <div class="playground">
+        <div class="playground-instruction">Try it yourself — collapse 2D data into 1D along the Principal Component</div>
+        <div class="stepper-controls" style="margin-bottom: 20px;">
+          <button id="pca-toggle-1d" class="secondary">Project onto PC1 only</button>
+          <button id="pca-toggle-2d">Show original 2D</button>
+        </div>
+        <canvas id="pca-canvas" width="600" height="300"></canvas>
+        <div style="text-align: center; font-weight: bold; margin-top: 15px; color: var(--purple);">
+          PC1 explains 78% of variance | PC2 explains 22% of variance
+        </div>
+        <div class="slider-container" style="justify-content: center;">
+          <label>Number of components:</label>
+          <input type="range" id="pca-components-slider" min="1" max="2" value="2" style="max-width: 100px;">
+          <span id="pca-components-val">2</span>
+        </div>
+      </div>
+
+      <h3>Explained Variance</h3>
+      <p>Choose the number of components where the cumulative line crosses 95%. Everything after that is noise.</p>
+      <div class="chart-container">
+        <canvas id="pcaVarianceChart"></canvas>
+      </div>
+
+      <div class="box warning">
+        <span class="box-title">Pipeline Warning & Limitations</span>
+        <div style="font-weight: 600; margin-bottom: 10px; text-align: center; background: #fff; padding: 10px; border-radius: 4px; border: 1px solid #E0E0E0;">
+          Raw data &rarr; Scale (StandardScaler) &rarr; Apply PCA &rarr; Compressed features &rarr; Clustering
+        </div>
+        <p><strong>Never skip scaling before PCA.</strong> A feature with large values will dominate all principal components.</p>
+        <ul style="margin-top: 10px;">
+          <li>Only captures linear relationships — can't bend or curve</li>
+          <li>Principal components are hard to interpret (they're combinations of all original features)</li>
+          <li>Not suitable for visualization of complex non-linear structure (use t-SNE instead)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="tsne">
+    <div class="container">
+      <h2>t-SNE</h2>
+      <p>t-SNE (t-distributed Stochastic Neighbor Embedding) is designed <strong>purely for visualization</strong>. It takes high-dimensional data and squishes it into 2D or 3D while preserving local neighborhood structure — similar points in high dimensions stay close together in the 2D map.</p>
+
+      <div class="box warning">
+        <span class="box-title">CRITICAL WARNING</span>
+        t-SNE is NOT for feature extraction or analysis. It is ONLY for visualization. You cannot transform new data points. Distances between clusters in the t-SNE plot are NOT meaningful — only whether points cluster together or apart matters.
+      </div>
+
+      <div class="box example">
+        <span class="box-title">Real World Example</span>
+        NLP researchers use t-SNE to visualize word embeddings. Similar words (king, queen, prince) cluster together. Unrelated words (banana, algorithm, democracy) are far apart. This shows the model learned meaningful relationships.
+      </div>
+
+      <div class="box">
+        <span class="box-title">Perplexity Explainer</span>
+        <p>Perplexity roughly controls how many neighbors each point considers.</p>
+        <ul>
+          <li><strong>Low perplexity (5):</strong> focus on very local structure (fragmented).</li>
+          <li><strong>Medium perplexity (30):</strong> clear natural clusters — the sweet spot.</li>
+          <li><strong>High perplexity (100):</strong> consider broader neighborhoods (everything smeared).</li>
+        </ul>
+        <p style="margin-top: 10px; font-weight: bold; color: var(--teal);">Always try perplexity values of 5, 30, and 50 and compare.</p>
+        
+        <figure class="flex-row" style="margin-top: 15px; justify-content: space-between;">
+          <div style="flex: 1; text-align: center;">
+            <svg width="150" height="150" viewBox="0 0 100 100" style="background:var(--box-bg); border-radius:8px;">
+              <!-- Perplexity 5: tight fragmented -->
+              <circle cx="20" cy="20" r="2" fill="#1D9E75"/><circle cx="23" cy="21" r="2" fill="#1D9E75"/>
+              <circle cx="30" cy="80" r="2" fill="#534AB7"/><circle cx="32" cy="78" r="2" fill="#534AB7"/>
+              <circle cx="80" cy="30" r="2" fill="#D85A30"/><circle cx="78" cy="32" r="2" fill="#D85A30"/>
+            </svg>
+            <figcaption>p = 5 (fragmented)</figcaption>
+          </div>
+          <div style="flex: 1; text-align: center;">
+            <svg width="150" height="150" viewBox="0 0 100 100" style="background:var(--box-bg); border-radius:8px; border:2px solid var(--teal);">
+              <!-- Perplexity 30: distinct -->
+              <circle cx="25" cy="25" r="3" fill="#1D9E75" opacity="0.8"/><circle cx="27" cy="28" r="3" fill="#1D9E75" opacity="0.8"/>
+              <circle cx="35" cy="75" r="3" fill="#534AB7" opacity="0.8"/><circle cx="32" cy="73" r="3" fill="#534AB7" opacity="0.8"/>
+              <circle cx="75" cy="35" r="3" fill="#D85A30" opacity="0.8"/><circle cx="78" cy="38" r="3" fill="#D85A30" opacity="0.8"/>
+            </svg>
+            <figcaption>p = 30 (sweet spot)</figcaption>
+          </div>
+          <div style="flex: 1; text-align: center;">
+            <svg width="150" height="150" viewBox="0 0 100 100" style="background:var(--box-bg); border-radius:8px;">
+              <!-- Perplexity 100: smeared -->
+              <circle cx="45" cy="45" r="4" fill="#1D9E75" opacity="0.5"/><circle cx="48" cy="48" r="4" fill="#1D9E75" opacity="0.5"/>
+              <circle cx="50" cy="55" r="4" fill="#534AB7" opacity="0.5"/><circle cx="48" cy="52" r="4" fill="#534AB7" opacity="0.5"/>
+              <circle cx="55" cy="45" r="4" fill="#D85A30" opacity="0.5"/><circle cx="58" cy="48" r="4" fill="#D85A30" opacity="0.5"/>
+            </svg>
+            <figcaption>p = 100 (smeared)</figcaption>
+          </div>
+        </figure>
+      </div>
+
+      <div class="playground" id="tsne-playground">
+        <div class="playground-instruction">Try it yourself — see how perplexity morphs the projection</div>
+        
+        <div class="slider-container">
+          <label for="perplexity-slider">Perplexity: <span id="perplexity-val">30</span></label>
+          <input type="range" id="perplexity-slider" min="5" max="100" value="30">
+        </div>
+
+        <div style="text-align: center; margin: 15px 0;">
+          <button id="tsne-run-btn">Run again</button>
+          <div style="margin-top: 10px; font-weight: 600;">
+            Iteration: <span id="tsne-iter">250</span> / 250
+          </div>
+          <div style="width: 200px; height: 6px; background: #E0E0E0; margin: 5px auto; border-radius: 3px; overflow: hidden;">
+            <div id="tsne-progress" style="width: 100%; height: 100%; background: var(--purple); transition: width 0.1s linear;"></div>
+          </div>
+        </div>
+
+        <canvas id="tsne-canvas" width="600" height="300"></canvas>
+        <div style="text-align: center; color: var(--text-light); font-size: 0.9rem; margin-top: 10px;">
+          Each color = one natural group in the original high-dimensional data
+        </div>
+      </div>
+
+      <h3>Dimensionality Reduction Comparison</h3>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th>PCA</th>
+              <th>t-SNE</th>
+              <th>UMAP</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Speed</strong></td><td>Fast</td><td>Slow</td><td>Medium</td></tr>
+            <tr><td><strong>Use case</strong></td><td>Feature reduction</td><td>Visualization only</td><td>Both</td></tr>
+            <tr><td><strong>New data</strong></td><td>Yes</td><td>No</td><td>Yes</td></tr>
+            <tr><td><strong>Preserves global structure</strong></td><td>Yes</td><td>No</td><td>Partially</td></tr>
+            <tr><td><strong>Linear only</strong></td><td>Yes</td><td>No</td><td>No</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="comparison">
+    <div class="container">
+      <h2>Algorithm Decision Guide</h2>
+      <p>When to use which algorithm? Follow this simple decision guide.</p>
+
+      <div class="box comparison" style="background-color: var(--teal); color: white;">
+        <h4 style="color: white;">"I know how many clusters I want + blobs" &rarr; K-Means</h4>
+      </div>
+      <div class="box comparison" style="background-color: var(--purple); color: white;">
+        <h4 style="color: white;">"I don't know K + weird shapes + noisy data" &rarr; DBSCAN</h4>
+      </div>
+      <div class="box comparison" style="background-color: #3b82f6; color: white;">
+        <h4 style="color: white;">"I want a hierarchy / family tree" &rarr; Hierarchical</h4>
+      </div>
+      <div class="box comparison" style="background-color: var(--amber); color: white;">
+        <h4 style="color: white;">"Clusters overlap + need probabilities" &rarr; GMM</h4>
+      </div>
+      <div class="box comparison" style="background-color: #64748b; color: white;">
+        <h4 style="color: white;">"I need to reduce features for modeling" &rarr; PCA</h4>
+      </div>
+      <div class="box comparison" style="background-color: #ec4899; color: white;">
+        <h4 style="color: white;">"I want to visualize high-dimensional data" &rarr; t-SNE</h4>
+      </div>
+
+      <div class="box limit warnings" style="margin-top: 3rem; border: 4px solid var(--coral); background-color: #FFF5F2;">
+        <h3 style="color: var(--coral); margin-top: 0;">Feature Scaling Reminder</h3>
+        <p style="font-size: 1.2rem; font-weight: 700;">Scale your features ALWAYS before clustering or PCA. Use StandardScaler.</p>
+        <p>If you skip this, features with large numerical ranges will dominate distance calculations and your results will be meaningless.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer style="background-color: var(--text-dark); color: white; text-align: center; padding: 40px 0; margin-top: 40px;">
+    <div class="container">
+      <h3>Unsupervised Learning Hub</h3>
+      <p style="color: #9AA0A6;">An interactive educational reference</p>
+    </div>
+  </footer>
+
+  <script>
+    // --- hero.js ---
+document.addEventListener('DOMContentLoaded', () => {
+  // Hero SVG Animation
+  const rawGroup = document.getElementById('hero-dots-raw');
+  const clusteredGroup = document.getElementById('hero-dots-clustered');
+  
+  if (!rawGroup || !clusteredGroup) return;
+
+  const dotsCount = 40;
+  const colors = ['#1D9E75', '#534AB7', '#D85A30'];
+  let dots = [];
+
+  // Generate random dots
+  for(let i=0; i<dotsCount; i++) {
+    const cx = Math.random() * 80 - 40;
+    const cy = Math.random() * 80 - 40;
+    const clusterId = Math.floor(Math.random() * 3);
+    dots.push({ cx, cy, clusterId });
+    
+    // Raw dot
+    const rDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    rDot.setAttribute('cx', cx);
+    rDot.setAttribute('cy', cy);
+    rDot.setAttribute('r', 3);
+    rDot.setAttribute('fill', '#9AA0A6');
+    rawGroup.appendChild(rDot);
+    
+    // Clustered dot (starts centered, then animates out)
+    const cDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    // initially same position, gray
+    cDot.setAttribute('cx', cx);
+    cDot.setAttribute('cy', cy);
+    cDot.setAttribute('r', 3);
+    cDot.setAttribute('fill', '#9AA0A6');
+    cDot.style.transition = 'all 1s cubic-bezier(0.4, 0, 0.2, 1)';
+    clusteredGroup.appendChild(cDot);
+  }
+
+  // Animation trigger after 2s
+  setTimeout(() => {
+    const clusterCenters = [
+      { x: -30, y: -30 }, // Teal
+      { x: 40, y: 0 },    // Purple
+      { x: -10, y: 40 }   // Coral
+    ];
+
+    const cDots = clusteredGroup.querySelectorAll('circle');
+    cDots.forEach((dot, i) => {
+      const data = dots[i];
+      const center = clusterCenters[data.clusterId];
+      // small random offset from center
+      const nx = center.x + (Math.random() * 20 - 10);
+      const ny = center.y + (Math.random() * 20 - 10);
+      
+      dot.setAttribute('cx', nx);
+      dot.setAttribute('cy', ny);
+      dot.setAttribute('fill', colors[data.clusterId]);
+    });
+  }, 2000);
+});
+
+
+// --- kmeans.js ---
+document.addEventListener('DOMContentLoaded', () => {
+  // --- K-MEANS STEPPER ---
+  const kCanvas = document.getElementById('kmeans-stepper-canvas');
+  if (!kCanvas) return;
+  const ctx = kCanvas.getContext('2d');
+  
+  const colors = ['#1D9E75', '#D85A30', '#534AB7'];
+  const labels = [
+    "K=3 cross markers placed randomly — just initial guesses",
+    "Each point colored by nearest centroid",
+    "Centroids move to the average position of their cluster",
+    "Some points may switch clusters after centroids moved",
+    "No more changes — K-Means has found 3 clusters"
+  ];
+  
+  // Data points in 3 obvious clusters
+  let points = [
+    // Top Left
+    {x: 100, y: 80}, {x: 120, y: 90}, {x: 110, y: 110}, {x: 80, y: 100}, {x: 130, y: 70},
+    // Bottom Left
+    {x: 150, y: 220}, {x: 130, y: 240}, {x: 160, y: 250}, {x: 140, y: 210}, {x: 170, y: 230},
+    // Right
+    {x: 450, y: 150}, {x: 470, y: 140}, {x: 460, y: 170}, {x: 440, y: 160}, {x: 480, y: 155}
+  ];
+  points.forEach(p => p.cluster = -1);
+  
+  // Hardcoded steps to ensure pedagogical clarity
+  const stepsData = [
+    // Step 0: Random centroids
+    {
+      centroids: [{x: 300, y: 50}, {x: 350, y: 250}, {x: 50, y: 150}],
+      assignPoints: false, moveCentroids: false, drawEllipses: false
+    },
+    // Step 1: Assign
+    {
+      centroids: [{x: 300, y: 50}, {x: 350, y: 250}, {x: 50, y: 150}],
+      assignPoints: true, moveCentroids: false, drawEllipses: false
+    },
+    // Step 2: Move
+    {
+      centroids: [{x: 334, y: 113}, {x: 236, y: 200}, {x: 110, y: 90}], // Approx averages of initial assigned
+      assignPoints: true, moveCentroids: true, drawEllipses: false
+    },
+    // Step 3: Reassign
+    {
+      centroids: [{x: 460, y: 155}, {x: 150, y: 230}, {x: 108, y: 90}], // Almost final
+      assignPoints: true, moveCentroids: false, drawEllipses: false
+    },
+    // Step 4: Converged
+    {
+      centroids: [{x: 460, y: 155}, {x: 150, y: 230}, {x: 108, y: 90}],
+      assignPoints: true, moveCentroids: false, drawEllipses: true
+    }
+  ];
+
+  let currentStep = 0;
+  
+  function drawStepper() {
+    ctx.clearRect(0, 0, kCanvas.width, kCanvas.height);
+    const state = stepsData[currentStep];
+    
+    // Nearest neighbor assignment
+    if (state.assignPoints) {
+      points.forEach(p => {
+        let minDist = Infinity;
+        let cIdx = -1;
+        state.centroids.forEach((c, idx) => {
+          let dist = Math.hypot(p.x - c.x, p.y - c.y);
+          if (dist < minDist) { minDist = dist; cIdx = idx; }
+        });
+        p.cluster = cIdx;
+      });
+    } else {
+      points.forEach(p => p.cluster = -1);
+    }
+    
+    // Draw Ellipses if converged
+    if(state.drawEllipses) {
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      // Top Left
+      ctx.strokeStyle = colors[2]; // assuming 3rd centroid matched here
+      ctx.beginPath(); ctx.ellipse(108, 90, 40, 30, 0, 0, 2*Math.PI); ctx.stroke();
+      // Bottom Left
+      ctx.strokeStyle = colors[1];
+      ctx.beginPath(); ctx.ellipse(150, 230, 40, 30, 0, 0, 2*Math.PI); ctx.stroke();
+      // Right
+      ctx.strokeStyle = colors[0];
+      ctx.beginPath(); ctx.ellipse(460, 155, 40, 30, 0, 0, 2*Math.PI); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Draw points
+    points.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 6, 0, 2*Math.PI);
+      ctx.fillStyle = p.cluster === -1 ? '#9AA0A6' : colors[p.cluster];
+      ctx.fill();
+    });
+
+    // Draw centroids
+    state.centroids.forEach((c, idx) => {
+      ctx.strokeStyle = colors[idx];
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(c.x - 10, c.y - 10); ctx.lineTo(c.x + 10, c.y + 10);
+      ctx.moveTo(c.x + 10, c.y - 10); ctx.lineTo(c.x - 10, c.y + 10);
+      ctx.stroke();
+    });
+    
+    // UI Updates
+    document.getElementById('kmeans-step-label').innerText = labels[currentStep];
+    document.getElementById('kmeans-prev').disabled = currentStep === 0;
+    document.getElementById('kmeans-next').disabled = currentStep === 4;
+    
+    document.querySelectorAll('#kmeans-dots .stepper-dot').forEach((d, i) => {
+      d.className = 'stepper-dot' + (i === currentStep ? ' active' : '');
+    });
+  }
+
+  document.getElementById('kmeans-prev').addEventListener('click', () => {
+    if(currentStep > 0) { currentStep--; drawStepper(); }
+  });
+  document.getElementById('kmeans-next').addEventListener('click', () => {
+    if(currentStep < 4) { currentStep++; drawStepper(); }
+  });
+  drawStepper();
+
+  // --- ELBOW CHART & K-SLIDER ---
+  const elbowCanvas = document.getElementById('elbowChart');
+  const kSlider = document.getElementById('k-slider');
+  const dCanvas = document.getElementById('kmeans-dynamic-canvas');
+  if(!elbowCanvas || !kSlider || !dCanvas) return;
+  const dCtx = dCanvas.getContext('2d');
+
+  const K_values = [1, 2, 3, 4, 5, 6, 7, 8];
+  const inertias = [9200, 5800, 2200, 1700, 1450, 1280, 1180, 1100];
+  
+  let elbowChart = new Chart(elbowCanvas, {
+    type: 'line',
+    data: {
+      labels: K_values,
+      datasets: [{
+        label: 'Inertia',
+        data: inertias,
+        borderColor: '#534AB7',
+        tension: 0.1,
+        pointBackgroundColor: inertias.map((_, i) => i === 2 ? '#D85A30' : '#534AB7'),
+        pointRadius: inertias.map((_, i) => i === 2 ? 8 : 4)
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true, title: {display: true, text: 'Inertia'} }, x: { title: {display: true, text: 'K'} } },
+      plugins: { legend: {display: false} }
+    }
+  });
+
+  // Dynamic K-Means Logic for slider
+  // 18 points fixed
+  const dPoints = [
+    {x:100, y:50}, {x:120, y:60}, {x:110, y:80}, {x:90, y:70}, {x:130, y:40}, {x:140, y:70},
+    {x:400, y:150}, {x:420, y:140}, {x:410, y:170}, {x:390, y:160}, {x:430, y:130}, {x:440, y:160},
+    {x:250, y:150}, {x:230, y:140}, {x:260, y:170}, {x:240, y:160}, {x:270, y:130}, {x:280, y:160}
+  ];
+
+  function runKMeans(k) {
+    // Basic k-means for visualization
+    let centroids = [];
+    for(let i=0; i<k; i++) centroids.push({...dPoints[i * Math.floor(dPoints.length/k)]});
+    
+    let assignments = new Array(dPoints.length).fill(-1);
+    let changed = true;
+    let iters = 0;
+    while(changed && iters < 20) {
+      changed = false;
+      let sums = Array(k).fill(0).map(()=>({x:0, y:0, c:0}));
+      
+      dPoints.forEach((p, pi) => {
+        let minDist = Infinity; let minId = 0;
+        centroids.forEach((c, ci) => {
+          let d = Math.hypot(p.x - c.x, p.y - c.y);
+          if(d < minDist) { minDist = d; minId = ci; }
+        });
+        if(assignments[pi] !== minId) changed = true;
+        assignments[pi] = minId;
+        sums[minId].x += p.x; sums[minId].y += p.y; sums[minId].c++;
+      });
+      
+      centroids.forEach((c, ci) => {
+        if(sums[ci].c > 0) { c.x = sums[ci].x/sums[ci].c; c.y = sums[ci].y/sums[ci].c; }
+      });
+      iters++;
+    }
+    
+    // Draw
+    dCtx.clearRect(0,0, dCanvas.width, dCanvas.height);
+    const dynColors = ['#1D9E75', '#D85A30', '#534AB7', '#BA7517', '#eab308', '#ec4899', '#06b6d4', '#8b5cf6'];
+    dPoints.forEach((p, i) => {
+      dCtx.beginPath(); dCtx.arc(p.x, p.y, 6, 0, 2*Math.PI);
+      dCtx.fillStyle = dynColors[assignments[i]]; dCtx.fill();
+    });
+  }
+
+  kSlider.addEventListener('input', (e) => {
+    const k = parseInt(e.target.value);
+    document.getElementById('k-slider-val').innerText = k;
+    
+    // update chart
+    elbowChart.data.datasets[0].pointBackgroundColor = K_values.map(v => v === k ? '#D85A30' : '#534AB7');
+    elbowChart.data.datasets[0].pointRadius = K_values.map(v => v === k ? 8 : 4);
+    elbowChart.update();
+    
+    runKMeans(k);
+  });
+  runKMeans(3); // init
+
+  // --- SILHOUETTE CHART ---
+  const silCanvas = document.getElementById('silhouetteChart');
+  if(silCanvas) {
+    new Chart(silCanvas, {
+      type: 'bar',
+      data: {
+        labels: ['K=2', 'K=3', 'K=4', 'K=5', 'K=6'],
+        datasets: [{
+          label: 'Silhouette Score',
+          data: [0.51, 0.72, 0.48, 0.42, 0.35],
+          backgroundColor: ['#E0E0E0', '#1D9E75', '#E0E0E0', '#E0E0E0', '#E0E0E0']
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: {display: false} },
+        scales: { y: { min: 0, max: 1 } }
+      }
+    });
+  }
+});
+
+
+// --- dbscan.js ---
+document.addEventListener('DOMContentLoaded', () => {
+  const canvas = document.getElementById('dbscan-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  
+  const epsSlider = document.getElementById('eps-slider');
+  const minSamplesSlider = document.getElementById('min-samples-slider');
+  const epsVal = document.getElementById('eps-val');
+  const minSamplesVal = document.getElementById('min-samples-val');
+  const clustersCount = document.getElementById('dbscan-clusters-count');
+  const noiseCount = document.getElementById('dbscan-noise-count');
+
+  // Predefined points
+  // Scale points to 0-1 range for distance calc, but render scaled up
+  const points = [
+    // Ring shape
+    {x:0.3, y:0.3}, {x:0.4, y:0.25}, {x:0.5, y:0.2}, {x:0.6, y:0.25}, {x:0.7, y:0.3},
+    {x:0.75, y:0.4}, {x:0.75, y:0.5}, {x:0.7, y:0.6}, {x:0.6, y:0.65}, {x:0.5, y:0.7},
+    {x:0.4, y:0.65}, {x:0.3, y:0.6}, {x:0.25, y:0.5}, {x:0.25, y:0.4},
+    // Inner Blob
+    {x:0.5, y:0.4}, {x:0.52, y:0.45}, {x:0.48, y:0.47}, {x:0.5, y:0.5},
+    {x:0.55, y:0.48}, {x:0.45, y:0.42}, {x:0.47, y:0.52}, {x:0.53, y:0.53},
+    // Noise
+    {x:0.1, y:0.1}, {x:0.9, y:0.8}, {x:0.8, y:0.1}, {x:0.15, y:0.85}
+  ];
+
+  function runDBSCAN(eps, minSamples) {
+    let labels = new Array(points.length).fill("UNCLASSIFIED");
+    let c = 0;
+    
+    function getRegion(pointIdx) {
+      let neighbors = [];
+      points.forEach((p2, i2) => {
+        let p1 = points[pointIdx];
+        let d = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+        if (d <= eps) neighbors.push(i2);
+      });
+      return neighbors;
+    }
+
+    for (let p=0; p < points.length; p++) {
+      if (labels[p] !== "UNCLASSIFIED") continue;
+      
+      let neighbors = getRegion(p);
+      if (neighbors.length < minSamples) {
+        labels[p] = "NOISE";
+      } else {
+        c++;
+        labels[p] = c;
+        let pIndex = 0;
+        while(pIndex < neighbors.length) {
+          let np = neighbors[pIndex];
+          if (labels[np] === "NOISE") labels[np] = c;
+          if (labels[np] === "UNCLASSIFIED") {
+            labels[np] = c;
+            let newNeighbors = getRegion(np);
+            if (newNeighbors.length >= minSamples) {
+              neighbors = neighbors.concat(newNeighbors);
+            }
+          }
+          pIndex++;
+        }
+      }
+    }
+    return labels;
+  }
+
+  function render() {
+    let eps = parseFloat(epsSlider.value);
+    let minSamples = parseInt(minSamplesSlider.value);
+    epsVal.innerText = eps.toFixed(2);
+    minSamplesVal.innerText = minSamples;
+
+    let labels = runDBSCAN(eps, minSamples);
+    
+    let uniqueC = new Set();
+    let nCount = 0;
+    labels.forEach(l => {
+      if(l === "NOISE") nCount++;
+      else uniqueC.add(l);
+    });
+    
+    clustersCount.innerText = uniqueC.size;
+    noiseCount.innerText = nCount;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    const colors = ['#1D9E75', '#D85A30', '#534AB7', '#BA7517', '#eab308'];
+    
+    points.forEach((p, i) => {
+      let l = labels[i];
+      let cx = p.x * canvas.width;
+      let cy = p.y * canvas.height;
+      
+      if (l === "NOISE") {
+        ctx.strokeStyle = '#9AA0A6';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx-4, cy-4); ctx.lineTo(cx+4, cy+4);
+        ctx.moveTo(cx+4, cy-4); ctx.lineTo(cx-4, cy+4);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6, 0, 2*Math.PI);
+        ctx.fillStyle = colors[(l-1) % colors.length];
+        ctx.fill();
+      }
+    });
+  }
+
+  epsSlider.addEventListener('input', render);
+  minSamplesSlider.addEventListener('input', render);
+  render();
+});
+
+
+// --- hierarchical.js ---
+document.addEventListener('DOMContentLoaded', () => {
+  const cutSlider = document.getElementById('cut-slider');
+  const cutClustersInfo = document.getElementById('cut-clusters');
+  const cutLine = document.getElementById('cut-line');
+  
+  const linkA = document.querySelectorAll('.link-A'); // P1,P2,P3 (merged at 220, 180)
+  const linkB = document.querySelectorAll('.link-B'); // P4,P5,P6,P7 (merged at 240, 230, 150)
+  const linkC = document.querySelectorAll('.link-C'); // P8, P9 (merged at 160)
+  const linkAB = document.querySelectorAll('.link-AB'); // A+B (merged at 90)
+  const linkABC = document.querySelectorAll('.link-ABC'); // AB+C (merged at 30)
+
+  // Map cut level [0, 100] to SVG Y coordinate [300, 0]
+  // Cut slider 100 = bottom (Y=280), Cut slider 0 = top (Y=10)
+  
+  if(!cutSlider) return;
+
+  cutSlider.addEventListener('input', (e) => {
+    let val = parseInt(e.target.value);
+    let yPos = 280 - (val / 100) * 270;
+    cutLine.setAttribute('y1', yPos);
+    cutLine.setAttribute('y2', yPos);
+
+    // Default gray
+    linkA.forEach(l => l.setAttribute('stroke', '#E0E0E0'));
+    linkB.forEach(l => l.setAttribute('stroke', '#E0E0E0'));
+    linkC.forEach(l => l.setAttribute('stroke', '#E0E0E0'));
+    linkAB.forEach(l => l.setAttribute('stroke', '#E0E0E0'));
+    linkABC.forEach(l => l.setAttribute('stroke', '#E0E0E0'));
+    
+    let clusters = 1;
+    
+    if (yPos > 260) {
+      clusters = 9; // all separate
+    } else if (yPos > 240) {
+      clusters = 8;
+    } else if (yPos > 220) {
+      clusters = 7;
+    } else if (yPos > 180) {
+      clusters = 6;
+      linkA.forEach(l => l.setAttribute('stroke', '#1D9E75'));
+    } else if (yPos > 160) {
+      clusters = 5;
+      linkA.forEach(l => l.setAttribute('stroke', '#1D9E75'));
+      linkB.forEach(l => l.setAttribute('stroke', '#D85A30'));
+    } else if (yPos > 150) {
+      clusters = 4;
+      linkA.forEach(l => l.setAttribute('stroke', '#1D9E75'));
+      linkB.forEach(l => l.setAttribute('stroke', '#D85A30'));
+      linkC.forEach(l => l.setAttribute('stroke', '#534AB7'));
+    } else if (yPos > 90) {
+      clusters = 3;
+      linkA.forEach(l => l.setAttribute('stroke', '#1D9E75'));
+      linkB.forEach(l => l.setAttribute('stroke', '#D85A30'));
+      linkC.forEach(l => l.setAttribute('stroke', '#534AB7'));
+    } else if (yPos > 30) {
+      clusters = 2;
+      linkA.forEach(l => l.setAttribute('stroke', '#1D9E75'));
+      linkB.forEach(l => l.setAttribute('stroke', '#1D9E75'));
+      linkAB.forEach(l => l.setAttribute('stroke', '#1D9E75'));
+      linkC.forEach(l => l.setAttribute('stroke', '#534AB7'));
+    } else {
+      clusters = 1;
+      linkA.forEach(l => l.setAttribute('stroke', '#1D9E75'));
+      linkB.forEach(l => l.setAttribute('stroke', '#1D9E75'));
+      linkC.forEach(l => l.setAttribute('stroke', '#1D9E75'));
+      linkAB.forEach(l => l.setAttribute('stroke', '#1D9E75'));
+      linkABC.forEach(l => l.setAttribute('stroke', '#1D9E75'));
+    }
+
+    cutClustersInfo.innerText = clusters;
+  });
+  
+  // init
+  cutSlider.dispatchEvent(new Event('input'));
+});
+
+
+// --- gmm.js ---
+document.addEventListener('DOMContentLoaded', () => {
+  const canvas = document.getElementById('gmm-canvas');
+  const slider = document.getElementById('overlap-slider');
+  if(!canvas || !slider) return;
+  const ctx = canvas.getContext('2d');
+  
+  // Base configuration
+  const c1y = 100, c2y = 100;
+  
+  function drawGMM(overlap) {
+    ctx.clearRect(0,0, canvas.width, canvas.height);
+    
+    // overlap 0 -> well separated (c1x=200, c2x=400)
+    // overlap 100 -> heavily overlap (c1x=280, c2x=320)
+    let separation = 200 - (overlap * 1.5);
+    let c1x = 300 - separation / 2;
+    let c2x = 300 + separation / 2;
+    
+    // Draw gaussians as ellipses
+    ctx.fillStyle = 'rgba(29, 158, 117, 0.2)'; // Teal
+    ctx.beginPath(); ctx.ellipse(c1x, c1y, 70, 50, 0, 0, 2*Math.PI); ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = '#1D9E75'; ctx.stroke();
+    
+    ctx.fillStyle = 'rgba(83, 74, 183, 0.2)'; // Purple
+    ctx.beginPath(); ctx.ellipse(c2x, c2y, 70, 50, 0, 0, 2*Math.PI); ctx.fill();
+    ctx.strokeStyle = '#534AB7'; ctx.stroke();
+
+    // 3 Fixed points
+    let p1 = {x: 200, y: 100};
+    let p2 = {x: 300, y: 100};
+    let p3 = {x: 400, y: 100};
+    
+    let drawPoint = (p) => {
+      // Calc prob based on distance to centers (mock gaussian PDF)
+      let d1 = Math.abs(p.x - c1x);
+      let d2 = Math.abs(p.x - c2x);
+      let w1 = Math.exp(-0.001 * d1 * d1);
+      let w2 = Math.exp(-0.001 * d2 * d2);
+      let sum = w1 + w2;
+      let prob1 = w1 / sum;
+      let prob2 = w2 / sum;
+      
+      // Draw pie
+      let angle = prob1 * 2 * Math.PI;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.arc(p.x, p.y, 8, 0, angle);
+      ctx.fillStyle = '#1D9E75';
+      ctx.fill();
+      
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.arc(p.x, p.y, 8, angle, 2*Math.PI);
+      ctx.fillStyle = '#534AB7';
+      ctx.fill();
+
+      return {p1: (prob1*100).toFixed(0), p2: (prob2*100).toFixed(0)};
+    };
+
+    let p1Res = drawPoint(p1);
+    let p2Res = drawPoint(p2);
+    let p3Res = drawPoint(p3);
+    
+    document.getElementById('p1-teal').innerText = p1Res.p1 + '%';
+    document.getElementById('p1-purple').innerText = p1Res.p2 + '%';
+    document.getElementById('p2-teal').innerText = p2Res.p1 + '%';
+    document.getElementById('p2-purple').innerText = p2Res.p2 + '%';
+    document.getElementById('p3-teal').innerText = p3Res.p1 + '%';
+    document.getElementById('p3-purple').innerText = p3Res.p2 + '%';
+  }
+
+  slider.addEventListener('input', (e) => drawGMM(parseInt(e.target.value)));
+  drawGMM(0);
+});
+
+
+// --- pca.js ---
+document.addEventListener('DOMContentLoaded', () => {
+  const canvas = document.getElementById('pca-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const toggle1D = document.getElementById('pca-toggle-1d');
+  const toggle2D = document.getElementById('pca-toggle-2d');
+  const compsSlider = document.getElementById('pca-components-slider');
+  
+  let points = [];
+  // Gen elongated cloud
+  for(let i=0; i<30; i++) {
+    let t = (Math.random() - 0.5) * 400; // spread along PC1
+    let n = (Math.random() - 0.5) * 60;  // spread along PC2
+    let angle = -Math.PI / 6; // 30 degrees
+    let x = 300 + t * Math.cos(angle) - n * Math.sin(angle);
+    let y = 150 + t * Math.sin(angle) + n * Math.cos(angle);
+    points.push({x, y, origX: x, origY: y, t, n, angle});
+  }
+
+  let mode = '2D';
+
+  function draw() {
+    ctx.clearRect(0,0, canvas.width, canvas.height);
+    
+    let angle = -Math.PI / 6;
+    
+    // Draw PC lines
+    if(mode === '2D') {
+      ctx.strokeStyle = '#E0E0E0'; ctx.lineWidth = 2;
+      ctx.beginPath(); // PC1
+      ctx.moveTo(300 - 250*Math.cos(angle), 150 - 250*Math.sin(angle));
+      ctx.lineTo(300 + 250*Math.cos(angle), 150 + 250*Math.sin(angle));
+      ctx.stroke();
+      
+      ctx.beginPath(); // PC2
+      ctx.moveTo(300 + 100*Math.sin(angle), 150 - 100*Math.cos(angle));
+      ctx.lineTo(300 - 100*Math.sin(angle), 150 + 100*Math.cos(angle));
+      ctx.stroke();
+    }
+
+    // Draw Points
+    points.forEach(p => {
+      let targetX, targetY;
+      if(mode === '1D') {
+        targetX = 300 + p.t * Math.cos(angle);
+        targetY = 150 + p.t * Math.sin(angle);
+      } else {
+        targetX = p.origX;
+        targetY = p.origY;
+      }
+      
+      // smooth movement logic
+      p.x += (targetX - p.x) * 0.1;
+      p.y += (targetY - p.y) * 0.1;
+      
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 5, 0, 2*Math.PI);
+      ctx.fillStyle = '#534AB7';
+      ctx.fill();
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  toggle1D.addEventListener('click', () => { mode = '1D'; compsSlider.value = 1; document.getElementById('pca-components-val').innerText = 1; });
+  toggle2D.addEventListener('click', () => { mode = '2D'; compsSlider.value = 2; document.getElementById('pca-components-val').innerText = 2; });
+  compsSlider.addEventListener('input', (e) => {
+    let v = e.target.value;
+    document.getElementById('pca-components-val').innerText = v;
+    mode = v == 1 ? '1D' : '2D';
+  });
+
+  draw();
+
+  // PCA Variance Chart
+  const vChartCanvas = document.getElementById('pcaVarianceChart');
+  if(vChartCanvas) {
+    new Chart(vChartCanvas, {
+      type: 'bar',
+      data: {
+        labels: ['PC1', 'PC2', 'PC3', 'PC4', 'PC5'],
+        datasets: [
+          {
+            type: 'line',
+            label: 'Cumulative Variance',
+            data: [78, 93, 97, 99, 100],
+            borderColor: '#D85A30', borderWidth: 2, fill: false, tension: 0.1
+          },
+          {
+            type: 'bar',
+            label: 'Explained Variance',
+            data: [78, 15, 4, 2, 1],
+            backgroundColor: '#534AB7'
+          }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: { y: { min: 0, max: 100, title: {display: true, text: '% Variance'} } },
+        plugins: {
+          annotation: {
+            annotations: {
+              line1: { type: 'line', yMin: 95, yMax: 95, borderColor: '#9AA0A6', borderDash: [5,5], borderWidth: 2, label: { content: '95% threshold', display: true } }
+            }
+          }
+        }
+      }
+    });
+  }
+});
+
+
+// --- tsne.js ---
+document.addEventListener('DOMContentLoaded', () => {
+  const canvas = document.getElementById('tsne-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  
+  const slider = document.getElementById('perplexity-slider');
+  const val = document.getElementById('perplexity-val');
+  const runBtn = document.getElementById('tsne-run-btn');
+  const progress = document.getElementById('tsne-progress');
+  const iterText = document.getElementById('tsne-iter');
+  
+  const colors = ['#1D9E75', '#534AB7', '#D85A30', '#BA7517'];
+  let points = [];
+  
+  // pre-generate 4 clusters
+  for(let c=0; c<4; c++) {
+    for(let i=0; i<15; i++) {
+      points.push({
+        cluster: c,
+        x: Math.random(),
+        y: Math.random(),
+        vx: 0, vy: 0
+      });
+    }
+  }
+
+  let iter = 250;
+  
+  function attractAndRepel(perp) {
+    // Fake t-SNE dynamics based on perplexity
+    const centers = [
+      {x: 100, y: 100}, {x: 500, y: 100}, {x: 100, y: 200}, {x: 500, y: 200}
+    ];
+    
+    // Apply center force if p ~ 30 (sweet spot)
+    // Smeared outward if p = 100
+    // Fragmented / random if p = 5
+    
+    let centerPull = perp > 50 ? 0 : 0.05; // sweet spot pulling to clean centers
+    if (perp < 15) centerPull = 0.005; // breaks down
+    
+    let smear = perp > 70 ? 0.05 : 0;
+    
+    points.forEach(p => {
+      let cDistX = centers[p.cluster].x - p.x;
+      let cDistY = centers[p.cluster].y - p.y;
+      
+      p.vx += cDistX * centerPull + (Math.random()-0.5)*10*(30/perp); 
+      p.vy += cDistY * centerPull + (Math.random()-0.5)*10*(30/perp);
+      
+      if(smear > 0) {
+        p.vx += (300 - p.x) * -0.01; // push outward
+        p.vy += (150 - p.y) * -0.01;
+      }
+      
+      p.vx *= 0.8; // friction
+      p.vy *= 0.8;
+      
+      p.x += p.vx;
+      p.y += p.vy;
+      
+      // bounds
+      if(p.x < 10) p.x = 10; if(p.x > 590) p.x = 590;
+      if(p.y < 10) p.y = 10; if(p.y > 290) p.y = 290;
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0,0, canvas.width, canvas.height);
+    points.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 4, 0, 2*Math.PI);
+      ctx.fillStyle = colors[p.cluster];
+      ctx.fill();
+    });
+  }
+  
+  function loop() {
+    let p = parseInt(slider.value);
+    val.innerText = p;
+    
+    if (iter < 250) {
+      iterText.innerText = Math.floor(iter);
+      progress.style.width = (iter/250)*100 + '%';
+      attractAndRepel(p);
+      iter += 2; // speed up visually
+    } else {
+      iterText.innerText = 250;
+      progress.style.width = '100%';
+      // slight continuous morphing
+      attractAndRepel(p);
+    }
+    
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  runBtn.addEventListener('click', () => {
+    iter = 0;
+    // slightly randomize positions to re-run
+    points.forEach(p => {
+      p.x = 300 + (Math.random()-0.5)*100;
+      p.y = 150 + (Math.random()-0.5)*100;
+    });
+  });
+
+  // initial setup
+  points.forEach((p, i) => {
+    let c = p.cluster;
+    let bX = c%2===0 ? 150 : 450;
+    let bY = c<2 ? 100 : 200;
+    p.x = bX + (Math.random()-0.5)*50;
+    p.y = bY + (Math.random()-0.5)*50;
+  });
+
+  loop();
+});
+
+
+// --- nav.js ---
+// Navigation active link
+document.addEventListener('DOMContentLoaded', () => {
+  const sections = document.querySelectorAll('section');
+  const navLinks = document.querySelectorAll('nav a');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(section => {
+      const sectionTop = section.offsetTop;
+      if (scrollY >= sectionTop - 100) {
+        current = section.getAttribute('id');
+      }
+    });
+
+    navLinks.forEach(link => {
+      link.classList.remove('active');
+      if (link.getAttribute('href').includes(current)) {
+        link.classList.add('active');
+      }
+    });
+  });
+});
+
+
+
+  </script>
+</body>
+</html>
+

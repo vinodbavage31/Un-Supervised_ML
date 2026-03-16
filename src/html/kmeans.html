@@ -1,0 +1,59 @@
+  <section id="kmeans">
+    <div class="container">
+      <h2>K-Means Clustering</h2>
+      <p>K-Means is the most fundamental clustering algorithm. You tell it how many clusters (K) to find, and it discovers them by alternating between two steps until nothing changes.</p>
+      
+      <div class="box example">
+        <span class="box-title">Real World Example</span>
+        <strong>Zomato</strong> uses K-Means to segment millions of users into groups like <em>"weekend diners"</em>, <em>"daily lunch orderers"</em>, and <em>"late night snackers"</em> — then shows each group different promotions.
+      </div>
+
+      <div class="playground">
+        <div class="playground-instruction">Try it yourself — step through the K-Means algorithm</div>
+        <canvas id="kmeans-stepper-canvas" width="600" height="300"></canvas>
+        <div style="text-align: center; font-weight: 600; margin-top: 15px; min-height: 24px;" id="kmeans-step-label">K=3 cross markers placed randomly — just initial guesses</div>
+        <div class="stepper-controls">
+          <button id="kmeans-prev" disabled>Previous</button>
+          <div class="stepper-dots" id="kmeans-dots">
+            <div class="stepper-dot active"></div>
+            <div class="stepper-dot"></div>
+            <div class="stepper-dot"></div>
+            <div class="stepper-dot"></div>
+            <div class="stepper-dot"></div>
+          </div>
+          <button id="kmeans-next">Next</button>
+        </div>
+      </div>
+
+      <h3>How to choose K — the Elbow Method</h3>
+      <p>Plot inertia (total distance of all points to their centroid) against different values of K. The <em>elbow</em> — where the curve bends sharply — is the best K.</p>
+
+      <div class="playground">
+        <div class="playground-instruction">Try different K values to see the elbow emerge</div>
+        <div class="chart-container" style="height: 250px;">
+          <canvas id="elbowChart"></canvas>
+        </div>
+        <div class="slider-container">
+          <label for="k-slider">Try different K values: K = <span id="k-slider-val">3</span></label>
+          <input type="range" id="k-slider" min="1" max="8" value="3">
+        </div>
+        <canvas id="kmeans-dynamic-canvas" width="600" height="200"></canvas>
+      </div>
+
+      <h3>Silhouette Score</h3>
+      <p>The silhouette score measures how well each point fits its cluster vs the next nearest cluster. Range: -1 (wrong cluster) to +1 (perfect cluster). Aim for > 0.5.</p>
+      <div class="chart-container" style="height: 200px; max-width: 500px; margin: 0 auto;">
+        <canvas id="silhouetteChart"></canvas>
+      </div>
+
+      <div class="box limitations">
+        <span class="box-title">K-Means Limitations</span>
+        <ul>
+          <li>Fails on non-spherical/ring-shaped clusters</li>
+          <li>Sensitive to outliers</li>
+          <li>Random initialization can give different results (K-Means++ solves this)</li>
+          <li>Must specify K in advance</li>
+        </ul>
+      </div>
+    </div>
+  </section>

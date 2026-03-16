@@ -1,0 +1,31 @@
+  <section id="comparison">
+    <div class="container">
+      <h2>Algorithm Decision Guide</h2>
+      <p>When to use which algorithm? Follow this simple decision guide.</p>
+
+      <div class="box comparison" style="background-color: var(--teal); color: white;">
+        <h4 style="color: white;">"I know how many clusters I want + blobs" &rarr; K-Means</h4>
+      </div>
+      <div class="box comparison" style="background-color: var(--purple); color: white;">
+        <h4 style="color: white;">"I don't know K + weird shapes + noisy data" &rarr; DBSCAN</h4>
+      </div>
+      <div class="box comparison" style="background-color: #3b82f6; color: white;">
+        <h4 style="color: white;">"I want a hierarchy / family tree" &rarr; Hierarchical</h4>
+      </div>
+      <div class="box comparison" style="background-color: var(--amber); color: white;">
+        <h4 style="color: white;">"Clusters overlap + need probabilities" &rarr; GMM</h4>
+      </div>
+      <div class="box comparison" style="background-color: #64748b; color: white;">
+        <h4 style="color: white;">"I need to reduce features for modeling" &rarr; PCA</h4>
+      </div>
+      <div class="box comparison" style="background-color: #ec4899; color: white;">
+        <h4 style="color: white;">"I want to visualize high-dimensional data" &rarr; t-SNE</h4>
+      </div>
+
+      <div class="box limit warnings" style="margin-top: 3rem; border: 4px solid var(--coral); background-color: #FFF5F2;">
+        <h3 style="color: var(--coral); margin-top: 0;">Feature Scaling Reminder</h3>
+        <p style="font-size: 1.2rem; font-weight: 700;">Scale your features ALWAYS before clustering or PCA. Use StandardScaler.</p>
+        <p>If you skip this, features with large numerical ranges will dominate distance calculations and your results will be meaningless.</p>
+      </div>
+    </div>
+  </section>

@@ -1,0 +1,76 @@
+  <section id="overview">
+    <div class="container">
+      <h2>What is Clustering?</h2>
+      <p>
+        Clustering is the task of dividing the population or data points into a number of groups such that data points in the same groups are more similar to other data points in the same group than those in other groups. In simple words, the aim is to segregate groups with similar traits and assign them into clusters.
+      </p>
+
+      <div class="box example">
+        <span class="box-title">Real World Examples</span>
+        <ul>
+          <li><strong>Spotify</strong> grouping listeners by their music taste to recommend personalized playlists.</li>
+          <li><strong>Zomato</strong> segmenting users based on ordering behavior to send targeted discounts.</li>
+          <li><strong>Hospitals</strong> grouping patients by symptoms to identify previously unknown disease variants.</li>
+        </ul>
+      </div>
+
+      <figure>
+        <svg width="600" height="200" viewBox="0 0 600 200">
+          <text x="120" y="30" text-anchor="middle" fill="#5F6368" font-size="14" font-weight="600">Raw Unlabeled Data</text>
+          <!-- Raw cluster 1 -->
+          <circle cx="100" cy="80" r="4" fill="#E0E0E0"/>
+          <circle cx="115" cy="90" r="4" fill="#E0E0E0"/>
+          <circle cx="90" cy="100" r="4" fill="#E0E0E0"/>
+          <circle cx="125" cy="75" r="4" fill="#E0E0E0"/>
+          <circle cx="110" cy="110" r="4" fill="#E0E0E0"/>
+          
+          <!-- Raw cluster 2 -->
+          <circle cx="70" cy="140" r="4" fill="#E0E0E0"/>
+          <circle cx="85" cy="150" r="4" fill="#E0E0E0"/>
+          <circle cx="60" cy="160" r="4" fill="#E0E0E0"/>
+          <circle cx="95" cy="145" r="4" fill="#E0E0E0"/>
+          <circle cx="75" cy="170" r="4" fill="#E0E0E0"/>
+          
+          <!-- Raw cluster 3 -->
+          <circle cx="150" cy="130" r="4" fill="#E0E0E0"/>
+          <circle cx="165" cy="140" r="4" fill="#E0E0E0"/>
+          <circle cx="140" cy="150" r="4" fill="#E0E0E0"/>
+          <circle cx="175" cy="125" r="4" fill="#E0E0E0"/>
+          <circle cx="160" cy="160" r="4" fill="#E0E0E0"/>
+
+          <path d="M 250,100 L 350,100 M 340,90 L 350,100 L 340,110" stroke="#E0E0E0" stroke-width="4" fill="none" />
+
+          <text x="470" y="30" text-anchor="middle" fill="#5F6368" font-size="14" font-weight="600">After Clustering</text>
+          
+          <!-- Clustered 1 -->
+          <ellipse cx="105" cy="91" rx="35" ry="30" fill="none" stroke="#1D9E75" stroke-dasharray="4" stroke-width="2"/>
+          <circle cx="450" cy="80" r="4" fill="#1D9E75"/>
+          <circle cx="465" cy="90" r="4" fill="#1D9E75"/>
+          <circle cx="440" cy="100" r="4" fill="#1D9E75"/>
+          <circle cx="475" cy="75" r="4" fill="#1D9E75"/>
+          <circle cx="460" cy="110" r="4" fill="#1D9E75"/>
+          
+          <!-- Clustered 2 -->
+          <ellipse cx="75" cy="153" rx="35" ry="30" fill="none" stroke="#D85A30" stroke-dasharray="4" stroke-width="2" transform="translate(350, 0)"/>
+          <circle cx="420" cy="140" r="4" fill="#D85A30"/>
+          <circle cx="435" cy="150" r="4" fill="#D85A30"/>
+          <circle cx="410" cy="160" r="4" fill="#D85A30"/>
+          <circle cx="445" cy="145" r="4" fill="#D85A30"/>
+          <circle cx="425" cy="170" r="4" fill="#D85A30"/>
+          
+          <!-- Clustered 3 -->
+          <ellipse cx="155" cy="141" rx="35" ry="30" fill="none" stroke="#534AB7" stroke-dasharray="4" stroke-width="2" transform="translate(350, 0)"/>
+          <circle cx="500" cy="130" r="4" fill="#534AB7"/>
+          <circle cx="515" cy="140" r="4" fill="#534AB7"/>
+          <circle cx="490" cy="150" r="4" fill="#534AB7"/>
+          <circle cx="525" cy="125" r="4" fill="#534AB7"/>
+          <circle cx="510" cy="160" r="4" fill="#534AB7"/>
+        </svg>
+      </figure>
+
+      <div class="box key-point">
+        <span class="box-title">The Golden Rule of Clustering</span>
+        Points within a group are similar to each other. Points in different groups are different from each other. The algorithm finds this structure on its own.
+      </div>
+    </div>
+  </section>

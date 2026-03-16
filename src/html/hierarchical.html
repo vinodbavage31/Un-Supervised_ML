@@ -1,0 +1,85 @@
+  <section id="hierarchical">
+    <div class="container">
+      <h2>Hierarchical Clustering</h2>
+      <p>Hierarchical clustering builds a tree of nested clusters called a dendrogram. You don't need to decide K upfront — build the full tree, then "cut" it at whatever level gives the number of clusters you want.</p>
+
+      <div class="flex-row">
+        <div class="box key-point flex-col">
+          <span class="box-title">Two Approaches</span>
+          <ul>
+            <li><strong>Agglomerative (bottom-up):</strong> Start with each point as its own cluster, merge closest pairs repeatedly — most common.</li>
+            <li><strong>Divisive (top-down):</strong> Start with all points in one cluster, recursively split.</li>
+          </ul>
+        </div>
+        <div class="box example flex-col">
+          <span class="box-title">Real World Example</span>
+          Biologists use hierarchical clustering to group genes with similar expression patterns. The dendrogram shows which genes are closely related (merge low in the tree) and which are distant (merge near the top).
+        </div>
+      </div>
+
+      <div class="playground" id="hierarchical-playground">
+        <div class="playground-instruction">Try it yourself — move the cut level slider to change K</div>
+        <div class="slider-container">
+          <label for="cut-slider">Cut level</label>
+          <input type="range" id="cut-slider" min="0" max="100" value="80">
+        </div>
+        <div style="text-align: center; font-weight: bold; margin-bottom: 2rem;">
+          Clusters at this cut: <span id="cut-clusters">2</span>
+        </div>
+
+        <figure style="position: relative; max-width: 600px; margin: 0 auto;">
+          <svg id="dendrogram" width="600" height="300" viewBox="0 0 600 300">
+            <!-- 9 Leaf nodes (P1 - P9) -->
+            <g font-family="sans-serif" font-size="12" fill="#5F6368" text-anchor="middle">
+              <text x="50" y="280">P1</text>
+              <text x="100" y="280">P2</text>
+              <text x="150" y="280">P3</text>
+              
+              <text x="250" y="280">P4</text>
+              <text x="300" y="280">P5</text>
+              <text x="350" y="280">P6</text>
+              <text x="400" y="280">P7</text>
+              
+              <text x="500" y="280">P8</text>
+              <text x="550" y="280">P9</text>
+            </g>
+
+            <!-- Links -->
+            <g fill="none" stroke="#E0E0E0" stroke-width="3" id="dendro-links">
+              <!-- A cluster (P1, P2, P3) -->
+              <path class="link-A" d="M50,265 L50,220 L100,220 L100,265" />
+              <path class="link-A" d="M75,220 L75,180 L150,180 L150,265" />
+              
+              <!-- B cluster (P4, P5, P6, P7) -->
+              <path class="link-B" d="M250,265 L250,230 L300,230 L300,265" />
+              <path class="link-B" d="M350,265 L350,240 L400,240 L400,265" />
+              <path class="link-B" d="M275,230 L275,150 L375,150 L375,240" />
+              
+              <!-- C cluster (P8, P9) -->
+              <path class="link-C" d="M500,265 L500,160 L550,160 L550,265" />
+              
+              <!-- A + B merge -->
+              <path class="link-AB" d="M112.5,180 L112.5,90 L325,90 L325,150" />
+              
+              <!-- AB + C merge -->
+              <path class="link-ABC" d="M218.75,90 L218.75,30 L525,30 L525,160" />
+            </g>
+
+            <line id="cut-line" x1="0" y1="80" x2="600" y2="80" stroke="#D85A30" stroke-width="2" stroke-dasharray="8 4" />
+            
+            <text x="580" y="100" fill="#D85A30" font-size="12" text-anchor="end" opacity="0.5">cut here &rarr; K=3</text>
+            <text x="580" y="50" fill="#D85A30" font-size="12" text-anchor="end" opacity="0.5">cut here &rarr; K=2</text>
+          </svg>
+        </figure>
+      </div>
+
+      <div class="box">
+        <span class="box-title">Linkage Methods</span>
+        <ul>
+          <li><strong>Ward linkage:</strong> minimizes total variance — most commonly used</li>
+          <li><strong>Complete linkage:</strong> distance between farthest points</li>
+          <li><strong>Average linkage:</strong> average distance between all point pairs</li>
+        </ul>
+      </div>
+    </div>
+  </section>

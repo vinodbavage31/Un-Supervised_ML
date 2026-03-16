@@ -1,0 +1,51 @@
+  <section id="pca">
+    <div class="container">
+      <h2>Principal Component Analysis (PCA)</h2>
+      <p>PCA is the most important dimensionality reduction technique. When your dataset has hundreds of features, most are redundant or noisy. PCA finds the directions of maximum variance and projects data onto them, creating a smaller set of features that capture most of the information.</p>
+
+      <div class="analogy">
+        A 3D object casts a 2D shadow. The shadow loses some information but you can still recognize the object. PCA is like choosing the best angle to cast that shadow — the angle that preserves the most recognizable shape.
+      </div>
+
+      <div class="box example">
+        <span class="box-title">Real World Example</span>
+        In genomics, patients have 20,000 gene expression values. PCA compresses this to 2-3 principal components that capture most of the variance, making it possible to visualize and cluster patients.
+      </div>
+
+      <div class="playground">
+        <div class="playground-instruction">Try it yourself — collapse 2D data into 1D along the Principal Component</div>
+        <div class="stepper-controls" style="margin-bottom: 20px;">
+          <button id="pca-toggle-1d" class="secondary">Project onto PC1 only</button>
+          <button id="pca-toggle-2d">Show original 2D</button>
+        </div>
+        <canvas id="pca-canvas" width="600" height="300"></canvas>
+        <div style="text-align: center; font-weight: bold; margin-top: 15px; color: var(--purple);">
+          PC1 explains 78% of variance | PC2 explains 22% of variance
+        </div>
+        <div class="slider-container" style="justify-content: center;">
+          <label>Number of components:</label>
+          <input type="range" id="pca-components-slider" min="1" max="2" value="2" style="max-width: 100px;">
+          <span id="pca-components-val">2</span>
+        </div>
+      </div>
+
+      <h3>Explained Variance</h3>
+      <p>Choose the number of components where the cumulative line crosses 95%. Everything after that is noise.</p>
+      <div class="chart-container">
+        <canvas id="pcaVarianceChart"></canvas>
+      </div>
+
+      <div class="box warning">
+        <span class="box-title">Pipeline Warning & Limitations</span>
+        <div style="font-weight: 600; margin-bottom: 10px; text-align: center; background: #fff; padding: 10px; border-radius: 4px; border: 1px solid #E0E0E0;">
+          Raw data &rarr; Scale (StandardScaler) &rarr; Apply PCA &rarr; Compressed features &rarr; Clustering
+        </div>
+        <p><strong>Never skip scaling before PCA.</strong> A feature with large values will dominate all principal components.</p>
+        <ul style="margin-top: 10px;">
+          <li>Only captures linear relationships — can't bend or curve</li>
+          <li>Principal components are hard to interpret (they're combinations of all original features)</li>
+          <li>Not suitable for visualization of complex non-linear structure (use t-SNE instead)</li>
+        </ul>
+      </div>
+    </div>
+  </section>

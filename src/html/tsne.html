@@ -1,0 +1,102 @@
+  <section id="tsne">
+    <div class="container">
+      <h2>t-SNE</h2>
+      <p>t-SNE (t-distributed Stochastic Neighbor Embedding) is designed <strong>purely for visualization</strong>. It takes high-dimensional data and squishes it into 2D or 3D while preserving local neighborhood structure — similar points in high dimensions stay close together in the 2D map.</p>
+
+      <div class="box warning">
+        <span class="box-title">CRITICAL WARNING</span>
+        t-SNE is NOT for feature extraction or analysis. It is ONLY for visualization. You cannot transform new data points. Distances between clusters in the t-SNE plot are NOT meaningful — only whether points cluster together or apart matters.
+      </div>
+
+      <div class="box example">
+        <span class="box-title">Real World Example</span>
+        NLP researchers use t-SNE to visualize word embeddings. Similar words (king, queen, prince) cluster together. Unrelated words (banana, algorithm, democracy) are far apart. This shows the model learned meaningful relationships.
+      </div>
+
+      <div class="box">
+        <span class="box-title">Perplexity Explainer</span>
+        <p>Perplexity roughly controls how many neighbors each point considers.</p>
+        <ul>
+          <li><strong>Low perplexity (5):</strong> focus on very local structure (fragmented).</li>
+          <li><strong>Medium perplexity (30):</strong> clear natural clusters — the sweet spot.</li>
+          <li><strong>High perplexity (100):</strong> consider broader neighborhoods (everything smeared).</li>
+        </ul>
+        <p style="margin-top: 10px; font-weight: bold; color: var(--teal);">Always try perplexity values of 5, 30, and 50 and compare.</p>
+        
+        <figure class="flex-row" style="margin-top: 15px; justify-content: space-between;">
+          <div style="flex: 1; text-align: center;">
+            <svg width="150" height="150" viewBox="0 0 100 100" style="background:var(--box-bg); border-radius:8px;">
+              <!-- Perplexity 5: tight fragmented -->
+              <circle cx="20" cy="20" r="2" fill="#1D9E75"/><circle cx="23" cy="21" r="2" fill="#1D9E75"/>
+              <circle cx="30" cy="80" r="2" fill="#534AB7"/><circle cx="32" cy="78" r="2" fill="#534AB7"/>
+              <circle cx="80" cy="30" r="2" fill="#D85A30"/><circle cx="78" cy="32" r="2" fill="#D85A30"/>
+            </svg>
+            <figcaption>p = 5 (fragmented)</figcaption>
+          </div>
+          <div style="flex: 1; text-align: center;">
+            <svg width="150" height="150" viewBox="0 0 100 100" style="background:var(--box-bg); border-radius:8px; border:2px solid var(--teal);">
+              <!-- Perplexity 30: distinct -->
+              <circle cx="25" cy="25" r="3" fill="#1D9E75" opacity="0.8"/><circle cx="27" cy="28" r="3" fill="#1D9E75" opacity="0.8"/>
+              <circle cx="35" cy="75" r="3" fill="#534AB7" opacity="0.8"/><circle cx="32" cy="73" r="3" fill="#534AB7" opacity="0.8"/>
+              <circle cx="75" cy="35" r="3" fill="#D85A30" opacity="0.8"/><circle cx="78" cy="38" r="3" fill="#D85A30" opacity="0.8"/>
+            </svg>
+            <figcaption>p = 30 (sweet spot)</figcaption>
+          </div>
+          <div style="flex: 1; text-align: center;">
+            <svg width="150" height="150" viewBox="0 0 100 100" style="background:var(--box-bg); border-radius:8px;">
+              <!-- Perplexity 100: smeared -->
+              <circle cx="45" cy="45" r="4" fill="#1D9E75" opacity="0.5"/><circle cx="48" cy="48" r="4" fill="#1D9E75" opacity="0.5"/>
+              <circle cx="50" cy="55" r="4" fill="#534AB7" opacity="0.5"/><circle cx="48" cy="52" r="4" fill="#534AB7" opacity="0.5"/>
+              <circle cx="55" cy="45" r="4" fill="#D85A30" opacity="0.5"/><circle cx="58" cy="48" r="4" fill="#D85A30" opacity="0.5"/>
+            </svg>
+            <figcaption>p = 100 (smeared)</figcaption>
+          </div>
+        </figure>
+      </div>
+
+      <div class="playground" id="tsne-playground">
+        <div class="playground-instruction">Try it yourself — see how perplexity morphs the projection</div>
+        
+        <div class="slider-container">
+          <label for="perplexity-slider">Perplexity: <span id="perplexity-val">30</span></label>
+          <input type="range" id="perplexity-slider" min="5" max="100" value="30">
+        </div>
+
+        <div style="text-align: center; margin: 15px 0;">
+          <button id="tsne-run-btn">Run again</button>
+          <div style="margin-top: 10px; font-weight: 600;">
+            Iteration: <span id="tsne-iter">250</span> / 250
+          </div>
+          <div style="width: 200px; height: 6px; background: #E0E0E0; margin: 5px auto; border-radius: 3px; overflow: hidden;">
+            <div id="tsne-progress" style="width: 100%; height: 100%; background: var(--purple); transition: width 0.1s linear;"></div>
+          </div>
+        </div>
+
+        <canvas id="tsne-canvas" width="600" height="300"></canvas>
+        <div style="text-align: center; color: var(--text-light); font-size: 0.9rem; margin-top: 10px;">
+          Each color = one natural group in the original high-dimensional data
+        </div>
+      </div>
+
+      <h3>Dimensionality Reduction Comparison</h3>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th>PCA</th>
+              <th>t-SNE</th>
+              <th>UMAP</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Speed</strong></td><td>Fast</td><td>Slow</td><td>Medium</td></tr>
+            <tr><td><strong>Use case</strong></td><td>Feature reduction</td><td>Visualization only</td><td>Both</td></tr>
+            <tr><td><strong>New data</strong></td><td>Yes</td><td>No</td><td>Yes</td></tr>
+            <tr><td><strong>Preserves global structure</strong></td><td>Yes</td><td>No</td><td>Partially</td></tr>
+            <tr><td><strong>Linear only</strong></td><td>Yes</td><td>No</td><td>No</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>

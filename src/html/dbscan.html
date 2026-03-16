@@ -1,0 +1,95 @@
+  <section id="dbscan">
+    <div class="container">
+      <h2>DBSCAN</h2>
+      <p>DBSCAN (Density-Based Spatial Clustering of Applications with Noise) doesn't require you to specify K. It finds dense regions automatically and labels isolated points as noise. It works on clusters of any shape.</p>
+
+      <div class="flex-row">
+        <div class="box key-point flex-col">
+          <span class="box-title">Two Key Parameters</span>
+          <ul>
+            <li><strong>eps:</strong> the radius around each point to search for neighbors</li>
+            <li><strong>min_samples:</strong> minimum neighbors needed to form a dense core</li>
+          </ul>
+        </div>
+        <div class="box example flex-col">
+          <span class="box-title">Real World Example</span>
+          Detecting credit card fraud — genuine fraud patterns form dense clusters in unusual transaction space, surrounded by sparse normal transactions that DBSCAN correctly labels as noise.
+        </div>
+      </div>
+
+      <div class="playground">
+        <div class="playground-instruction">Try it yourself — drag the sliders to see how the algorithm responds</div>
+        <div class="flex-row">
+          <div class="flex-col">
+            <div class="slider-container">
+              <label for="eps-slider">eps: <span id="eps-val">0.4</span></label>
+              <input type="range" id="eps-slider" min="0.1" max="1.0" step="0.05" value="0.4">
+            </div>
+            <div class="slider-container">
+              <label for="min-samples-slider">min_samples: <span id="min-samples-val">4</span></label>
+              <input type="range" id="min-samples-slider" min="2" max="10" step="1" value="4">
+            </div>
+            <div style="margin-top: 1rem; font-weight: bold; color: var(--text-dark);">
+              Clusters found: <span id="dbscan-clusters-count">2</span> | Noise points: <span id="dbscan-noise-count">3</span>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-light); margin-top: 1rem;">
+              <em>Note: Too small eps &rarr; everything becomes noise. Too large eps &rarr; everything merges into one cluster.</em>
+            </p>
+          </div>
+          <div class="flex-col">
+            <canvas id="dbscan-canvas" width="400" height="300"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <h3>DBSCAN vs K-Means</h3>
+      <figure>
+        <svg width="600" height="250" viewBox="0 0 600 250">
+          <!-- Left side KMeans failure -->
+          <text x="150" y="20" text-anchor="middle" fill="#D85A30" font-weight="600">K-Means on ring data — wrong!</text>
+          <g transform="translate(150, 140)">
+            <!-- Outer Ring left half -->
+            <path d="M 0,-80 A 80 80 0 0 0 0,80" fill="none" stroke="#1D9E75" stroke-width="15" stroke-dasharray="2 10" stroke-linecap="round"/>
+            <!-- Inner blob left half -->
+            <path d="M 0,-20 A 20 20 0 0 0 0,20" fill="none" stroke="#1D9E75" stroke-width="15" stroke-dasharray="2 10" stroke-linecap="round"/>
+            
+            <!-- Outer Ring right half -->
+            <path d="M 0,-80 A 80 80 0 0 1 0,80" fill="none" stroke="#534AB7" stroke-width="15" stroke-dasharray="2 10" stroke-linecap="round"/>
+            <!-- Inner blob right half -->
+            <path d="M 0,-20 A 20 20 0 0 1 0,20" fill="none" stroke="#534AB7" stroke-width="15" stroke-dasharray="2 10" stroke-linecap="round"/>
+            
+            <line x1="0" y1="-100" x2="0" y2="100" stroke="#E0E0E0" stroke-width="2" stroke-dasharray="4"/>
+          </g>
+
+          <line x1="300" y1="40" x2="300" y2="240" stroke="#E0E0E0" stroke-width="1"/>
+
+          <!-- Right side DBSCAN success -->
+          <text x="450" y="20" text-anchor="middle" fill="#1D9E75" font-weight="600">DBSCAN — correct!</text>
+          <g transform="translate(450, 140)">
+            <!-- Outer Ring -->
+            <circle cx="0" cy="0" r="80" fill="none" stroke="#1D9E75" stroke-width="15" stroke-dasharray="2 10" stroke-linecap="round"/>
+            <!-- Inner blob -->
+            <circle cx="0" cy="0" r="20" fill="none" stroke="#534AB7" stroke-width="15" stroke-dasharray="2 10" stroke-linecap="round"/>
+            <!-- Noise points -->
+            <circle cx="-60" cy="-60" r="4" fill="#999"/>
+            <path d="M-64,-64 L-56,-56 M-64,-56 L-56,-64" stroke="#999" stroke-width="2"/>
+            
+            <circle cx="70" cy="50" r="4" fill="#999"/>
+            <path d="M66,46 L74,54 M66,54 L74,46" stroke="#999" stroke-width="2"/>
+            
+            <circle cx="-20" cy="90" r="4" fill="#999"/>
+            <path d="M-24,86 L-16,94 M-24,94 L-16,86" stroke="#999" stroke-width="2"/>
+          </g>
+        </svg>
+      </figure>
+
+      <div class="box limitations">
+        <span class="box-title">DBSCAN Limitations</span>
+        <ul>
+          <li>Struggles when clusters have very different densities</li>
+          <li>Sensitive to eps and min_samples choices</li>
+          <li>Slow on very large datasets</li>
+        </ul>
+      </div>
+    </div>
+  </section>

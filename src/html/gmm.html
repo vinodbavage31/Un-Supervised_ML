@@ -1,0 +1,70 @@
+  <section id="gmm">
+    <div class="container">
+      <h2>Gaussian Mixture Models (GMM)</h2>
+      <p>K-Means forces every point to belong to exactly one cluster with 100% certainty — <em>hard assignment</em>. GMM gives each point a probability of belonging to each cluster — <em>soft assignment</em>. It models each cluster as a Gaussian (bell curve) distribution.</p>
+
+      <div class="analogy">
+        K-Means says: you ARE a budget shopper. GMM says: you are 70% budget shopper and 30% occasional splurger. GMM captures the uncertainty that K-Means ignores.
+      </div>
+
+      <figure>
+        <svg width="600" height="250" viewBox="0 0 600 250">
+          <text x="150" y="20" text-anchor="middle" fill="#5F6368" font-weight="600">K-Means — hard assignment</text>
+          <g transform="translate(150, 140)">
+            <ellipse cx="-40" cy="0" rx="60" ry="40" fill="none" stroke="#1D9E75" stroke-dasharray="4"/>
+            <ellipse cx="40" cy="0" rx="60" ry="40" fill="none" stroke="#534AB7" stroke-dasharray="4"/>
+            <circle cx="0" cy="0" r="6" fill="#1D9E75"/>
+            <path d="M 0,-10 L 0,-40 L -100,-40" stroke="#1D9E75" stroke-width="2" fill="none"/>
+            <text x="-105" y="-35" text-anchor="end" fill="#1D9E75" font-size="12" font-weight="600">forced into teal — 100%</text>
+          </g>
+
+          <line x1="300" y1="40" x2="300" y2="240" stroke="#E0E0E0" stroke-width="1"/>
+
+          <text x="450" y="20" text-anchor="middle" fill="#5F6368" font-weight="600">GMM — soft assignment</text>
+          <g transform="translate(450, 140)">
+            <ellipse cx="-40" cy="0" rx="60" ry="40" fill="#1D9E75" opacity="0.2"/>
+            <ellipse cx="40" cy="0" rx="60" ry="40" fill="#534AB7" opacity="0.2"/>
+            
+            <circle cx="0" cy="0" r="12" fill="#534AB7" clip-path="url(#gmm-clip)"/>
+            <circle cx="0" cy="0" r="12" fill="#1D9E75"/>
+            <path d="M 0,-15 L 0,-40 L 10,-40" stroke="#5F6368" stroke-width="2" fill="none"/>
+            <text x="15" y="-35" fill="#5F6368" font-size="12" font-weight="600">65% Teal / 35% Purple</text>
+            
+            <!-- Custom pie wedge for the point -->
+            <path d="M 0,0 L 0,-12 A 12,12 0 0,1 11.4,3.7 Z" fill="#534AB7"/>
+          </g>
+        </svg>
+      </figure>
+
+      <div class="playground" id="gmm-playground">
+        <div class="playground-instruction">Try it yourself — increase overlap to see probabilities become uncertain</div>
+        <div class="slider-container">
+          <label for="overlap-slider">Overlap amount</label>
+          <input type="range" id="overlap-slider" min="0" max="100" value="0">
+        </div>
+        <canvas id="gmm-canvas" width="600" height="200"></canvas>
+        <table id="gmm-table">
+          <thead>
+            <tr>
+              <th>Point</th>
+              <th>P(Teal)</th>
+              <th>P(Purple)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Point 1 (Left)</td><td id="p1-teal">100%</td><td id="p1-purple">0%</td></tr>
+            <tr><td>Point 2 (Border)</td><td id="p2-teal">95%</td><td id="p2-purple">5%</td></tr>
+            <tr><td>Point 3 (Right)</td><td id="p3-teal">0%</td><td id="p3-purple">100%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box comparison">
+        <span class="box-title">GMM vs K-Means</span>
+        <ul>
+          <li><strong>Use K-Means when:</strong> clusters don't overlap, need speed, large data.</li>
+          <li><strong>Use GMM when:</strong> clusters overlap, need probability scores, clusters have different sizes/shapes.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
