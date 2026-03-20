@@ -25,6 +25,104 @@
         </div>
       </div>
 
+      <h3 id="wcss">Inertia and WCSS — Measuring Quality</h3>
+      <p>The stepper showed you how K-Means works. But how do we measure whether the result is any good? That's where <strong>Inertia</strong> comes in.</p>
+
+      <div class="analogy">
+        Imagine you've grouped your class of 30 students into 3 study groups. A good grouping means students within each group live close to each other (easy to meet). A bad grouping means students in the same group live far apart. Inertia measures exactly this — the total "how far apart are members within each group" across all groups. Lower inertia = tighter, better clusters.
+      </div>
+
+      <p>Inertia, also called <strong>WCSS (Within-Cluster Sum of Squares)</strong>, is the sum of squared distances from every point to its cluster's centroid. It's K-Means's mathematical way of measuring: <em>how compact are my clusters?</em></p>
+
+      <div class="box" style="font-size: 1.1rem; text-align: center; font-family: monospace;">
+        WCSS = &Sigma;<sub>(each cluster)</sub> &Sigma;<sub>(each point in cluster)</sub> distance(point, centroid)&sup2;
+      </div>
+
+      <div class="box example">
+        <span class="box-title">Step-by-Step Calculation</span>
+        Let's say K=2 and we have 6 points total split into two clusters:
+        
+        <table style="margin-top: 15px; width: 100%; border: 1px solid var(--border-color);">
+          <tr style="background: rgba(29, 158, 117, 0.1);">
+            <td colspan="2"><strong>Cluster 1 Centroid = (3, 3)</strong></td>
+          </tr>
+          <tr><td>Point (2,2)</td><td>Distance&sup2; = (2&minus;3)&sup2; + (2&minus;3)&sup2; = 1+1 = <strong>2</strong></td></tr>
+          <tr><td>Point (3,4)</td><td>Distance&sup2; = (3&minus;3)&sup2; + (4&minus;3)&sup2; = 0+1 = <strong>1</strong></td></tr>
+          <tr><td>Point (4,3)</td><td>Distance&sup2; = (4&minus;3)&sup2; + (3&minus;3)&sup2; = 1+0 = <strong>1</strong></td></tr>
+          <tr style="border-bottom: 2px solid var(--border-color);">
+            <td colspan="2" style="text-align: right;"><strong>Cluster 1 Sum = 4</strong></td>
+          </tr>
+          
+          <tr style="background: rgba(83, 74, 183, 0.1);">
+            <td colspan="2"><strong>Cluster 2 Centroid = (8, 8)</strong></td>
+          </tr>
+          <tr><td>Point (7,8)</td><td>Distance&sup2; = (7&minus;8)&sup2; + (8&minus;8)&sup2; = 1+0 = <strong>1</strong></td></tr>
+          <tr><td>Point (8,7)</td><td>Distance&sup2; = (8&minus;8)&sup2; + (7&minus;8)&sup2; = 0+1 = <strong>1</strong></td></tr>
+          <tr><td>Point (9,9)</td><td>Distance&sup2; = (9&minus;8)&sup2; + (9&minus;8)&sup2; = 1+1 = <strong>2</strong></td></tr>
+          <tr style="border-bottom: 2px solid var(--border-color);">
+            <td colspan="2" style="text-align: right;"><strong>Cluster 2 Sum = 4</strong></td>
+          </tr>
+          
+          <tr style="background: var(--box-bg);">
+            <td colspan="2" style="text-align: center; font-size: 1.2rem;"><strong>Total WCSS = 4 + 4 = 8</strong></td>
+          </tr>
+        </table>
+      </div>
+
+      <figure class="flex-row" style="margin: 2rem 0; justify-content: center;">
+        <div style="text-align: center; flex: 1;">
+          <svg width="250" height="200" viewBox="0 0 250 200" style="background:var(--box-bg); border-radius:8px; border:1px solid #E0E0E0;">
+            <!-- Low WCSS (Good) -->
+            <!-- Cluster 1 (Teal) -->
+            <circle cx="60" cy="140" r="4" fill="#1D9E75"/>
+            <circle cx="50" cy="150" r="4" fill="#1D9E75"/>
+            <circle cx="70" cy="160" r="4" fill="#1D9E75"/>
+            <circle cx="60" cy="150" r="6" fill="black"/> <!-- Centroid -->
+            <line x1="60" y1="150" x2="60" y2="140" stroke="#1D9E75" opacity="0.5"/><line x1="60" y1="150" x2="50" y2="150" stroke="#1D9E75" opacity="0.5"/><line x1="60" y1="150" x2="70" y2="160" stroke="#1D9E75" opacity="0.5"/>
+            
+            <!-- Cluster 2 (Purple) -->
+            <circle cx="180" cy="60" r="4" fill="#534AB7"/>
+            <circle cx="190" cy="50" r="4" fill="#534AB7"/>
+            <circle cx="200" cy="70" r="4" fill="#534AB7"/>
+            <circle cx="190" cy="60" r="6" fill="black"/>
+            <line x1="190" y1="60" x2="180" y2="60" stroke="#534AB7" opacity="0.5"/><line x1="190" y1="60" x2="190" y2="50" stroke="#534AB7" opacity="0.5"/><line x1="190" y1="60" x2="200" y2="70" stroke="#534AB7" opacity="0.5"/>
+          </svg>
+          <figcaption style="margin-top: 10px; font-weight: 600; color: #1D9E75;">Low WCSS = tight, good clustering</figcaption>
+        </div>
+        
+        <div style="text-align: center; flex: 1;">
+          <svg width="250" height="200" viewBox="0 0 250 200" style="background:var(--box-bg); border-radius:8px; border:1px solid #E0E0E0;">
+            <!-- High WCSS (Bad) -->
+            <circle cx="60" cy="140" r="4" fill="#1D9E75"/>
+            <circle cx="50" cy="150" r="4" fill="#1D9E75"/>
+            <circle cx="190" cy="50" r="4" fill="#1D9E75"/>
+            <circle cx="100" cy="113" r="6" fill="black"/> <!-- Centroid -->
+            <line x1="100" y1="113" x2="60" y2="140" stroke="#1D9E75" opacity="0.5"/><line x1="100" y1="113" x2="50" y2="150" stroke="#1D9E75" opacity="0.5"/><line x1="100" y1="113" x2="190" y2="50" stroke="#1D9E75" opacity="0.5"/>
+            
+            <circle cx="70" cy="160" r="4" fill="#534AB7"/>
+            <circle cx="180" cy="60" r="4" fill="#534AB7"/>
+            <circle cx="200" cy="70" r="4" fill="#534AB7"/>
+            <circle cx="150" cy="96" r="6" fill="black"/> <!-- Centroid -->
+            <line x1="150" y1="96" x2="70" y2="160" stroke="#534AB7" opacity="0.5"/><line x1="150" y1="96" x2="180" y2="60" stroke="#534AB7" opacity="0.5"/><line x1="150" y1="96" x2="200" y2="70" stroke="#534AB7" opacity="0.5"/>
+          </svg>
+          <figcaption style="margin-top: 10px; font-weight: 600; color: #D85A30;">High WCSS = loose, bad clustering</figcaption>
+        </div>
+      </figure>
+
+      <div class="box warning">
+        <span class="box-title">Why WCSS always decreases with more K</span>
+        Here's a trap: if you keep increasing K, WCSS <strong>always</strong> goes down. If K equals the total number of data points, every point becomes its own cluster, and the distance from each point to its centroid is exactly 0. That's not useful — you haven't found any underlying structure, you've just memorized the individual data points. This is exactly why we use the <strong>Elbow Method</strong> to find the true sweet spot instead of just setting K=1000.
+      </div>
+
+      <div class="box key-point">
+        <span class="box-title">Key Insight</span>
+        K-Means literally <em>minimizes</em> WCSS. Every time it moves a centroid or reassigns a point during the steps you saw above, it is trying to reduce this single number. The algorithm officially stops when it can no longer reduce the WCSS any further.
+      </div>
+
+      <div style="background-color: var(--box-bg); padding: 15px; border-radius: 4px; text-align: center; color: var(--text-light); margin: 30px 0; font-weight: 500;">
+        Now that you understand what WCSS is, let's see how we use it to actually choose the best K &rarr;
+      </div>
+
       <h3>How to choose K — the Elbow Method</h3>
       <p>Plot inertia (total distance of all points to their centroid) against different values of K. The <em>elbow</em> — where the curve bends sharply — is the best K.</p>
 

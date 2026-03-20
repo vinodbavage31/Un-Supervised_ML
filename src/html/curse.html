@@ -1,0 +1,90 @@
+  <section id="curse">
+    <div class="container">
+      <h2>Curse of Dimensionality</h2>
+      <p>We've now covered all four clustering algorithms. Before we move to dimensionality reduction, we need to understand WHY reducing dimensions is necessary in the first place. This is called the <strong>Curse of Dimensionality</strong>.</p>
+      
+      <div class="analogy">
+        Imagine you want to find "nearby" people in a city. In 1 dimension (just a street), nearby means within a few houses. In 2 dimensions (a city grid), nearby means within a few blocks. In 3 dimensions (a multi-story building), nearby is a small cube around you. Now imagine 1,000 dimensions. The space becomes so enormous that every point is far from every other point. Your "nearest neighbor" is barely closer than a complete stranger. Distance stops being meaningful.
+      </div>
+
+      <h3>The Volume Explosion</h3>
+      <p>Let's make this exact. Suppose your data lives in a hypercube where every dimension goes from 0 to 1.</p>
+      <div class="box" style="font-family: monospace;">
+        <ul>
+          <li><strong>In 1D:</strong> to capture 10% of the data range, you need a segment of length <strong>0.10</strong></li>
+          <li><strong>In 2D:</strong> to capture 10% of the data, you need a square of side 0.10<sup>(1/2)</sup> = <strong>0.32</strong></li>
+          <li><strong>In 3D:</strong> you need a cube of side 0.10<sup>(1/3)</sup> = <strong>0.46</strong></li>
+          <li><strong>In 10D:</strong> you need a hypercube of side 0.10<sup>(1/10)</sup> = <strong>0.79</strong></li>
+          <li><strong>In 100D:</strong> you need a hypercube of side 0.10<sup>(1/100)</sup> = <strong>0.977</strong></li>
+        </ul>
+      </div>
+      <p>To capture just 10% of your data in 100 dimensions, you need to cover 97.7% of each dimension's range. <strong>"Local" has become almost the entire space.</strong></p>
+
+      <div class="playground">
+        <div class="playground-instruction">Try it yourself — see how the required neighborhood size explodes</div>
+        <div class="slider-container">
+          <label style="min-width: 150px;">Dimensions: <span id="curse-dim-val">2</span></label>
+          <input type="range" id="curse-dim-slider" min="1" max="100" value="2">
+        </div>
+        
+        <p style="text-align: center; font-weight: 600; margin-bottom: 20px;" id="curse-readout">
+          In 2 dimensions, you need to search <span style="color:var(--teal);">31.6%</span> of each dimension's range to find 10% of your data.
+        </p>
+        
+        <div style="display: flex; justify-content: center; align-items: center; height: 250px;">
+          <div style="width: 200px; height: 200px; border: 2px solid var(--border-color); position: relative; background: #fff;">
+            <!-- This inside box grows -->
+            <div id="curse-box" style="position: absolute; bottom: 0; left: 0; background: rgba(29, 158, 117, 0.5); width: 31.6%; height: 31.6%; transition: all 0.1s linear;"></div>
+            <div style="position: absolute; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: #aaa; z-index: 0;">Total Space</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-row">
+        <div class="box warning flex-col">
+          <span class="box-title">Why this destroys clustering</span>
+          K-Means, DBSCAN, and all distance-based algorithms rely on the idea that nearby points are similar. In high dimensions, there are no nearby points — everything is equally far from everything else. Clustering stops working. This is not a flaw in the algorithm. It's a fundamental mathematical property of high-dimensional space.
+        </div>
+        <div class="box flex-col">
+          <span class="box-title">The Sparsity Problem</span>
+          In low dimensions, you can collect enough data to "fill the space". In high dimensions, the space grows so fast that your data becomes infinitely sparse no matter how much you collect. 1,000 data points in 2D feels dense. In 100D, the same 1,000 points are isolated dots in a vast empty universe.
+        </div>
+      </div>
+
+      <div class="box example">
+        <span class="box-title">Real World Example</span>
+        A hospital patient record might have 500 features: blood pressure, 200 different blood test results, 50 symptom scores, age, weight, medication history. Clustering these patients directly in 500 dimensions would be meaningless — all patients would appear equally "distant" from each other. PCA might reveal that 95% of the meaningful variation can be captured in just 8 dimensions. Now clustering works perfectly.
+      </div>
+
+      <div class="box key-point">
+        <span class="box-title">The Solution — why PCA exists</span>
+        This is exactly why dimensionality reduction exists. PCA and t-SNE are not just compression tricks — they are necessary tools to make machine learning possible on real-world high-dimensional data. By finding the most important directions in your data, they collapse the empty high-dimensional space into a dense, meaningful low-dimensional one where distances and clusters are real again.
+      </div>
+      
+      <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 30px;">
+        <div style="background: var(--box-bg); padding: 15px; border-radius: 8px; border-top: 4px solid var(--teal); flex: 1; min-width: 200px; text-align: center;">
+          <div style="font-size: 1.5rem; font-weight: bold; color: var(--teal);">2D</div>
+          <div>Need 10% of range</div>
+          <div style="font-size: 0.9rem; color: var(--text-light);">Local search works</div>
+        </div>
+        <div style="background: var(--box-bg); padding: 15px; border-radius: 8px; border-top: 4px solid var(--amber); flex: 1; min-width: 200px; text-align: center;">
+          <div style="font-size: 1.5rem; font-weight: bold; color: var(--amber);">10D</div>
+          <div>Need 79% of range</div>
+          <div style="font-size: 0.9rem; color: var(--text-light);">Breaking down</div>
+        </div>
+        <div style="background: var(--box-bg); padding: 15px; border-radius: 8px; border-top: 4px solid var(--coral); flex: 1; min-width: 200px; text-align: center;">
+          <div style="font-size: 1.5rem; font-weight: bold; color: var(--coral);">100D</div>
+          <div>Need 98% of range</div>
+          <div style="font-size: 0.9rem; color: var(--text-light);">Local search useless</div>
+        </div>
+      </div>
+
+      <p style="text-align: center; font-weight: 600; color: var(--purple); margin: 2rem 0;">
+        Rule of thumb: reduce dimensions before clustering whenever you have more than ~15 features.
+      </p>
+
+      <div style="background-color: var(--box-bg); padding: 15px; border-radius: 4px; text-align: center; color: var(--text-light); margin-top: 30px; font-weight: 500;">
+        Now that you know why high dimensions are dangerous, let's learn how to reduce them &rarr;
+      </div>
+    </div>
+  </section>

@@ -1,0 +1,107 @@
+  <section id="distance">
+    <div class="container">
+      <h2>Distance Metrics</h2>
+      <p>Before K-Means can find clusters, it needs a way to measure how similar or different two points are. That measurement is called a <strong>distance metric</strong>.</p>
+      
+      <div class="analogy">
+        Imagine you are standing at your house and want to know how far away your friend lives. You could measure as the crow flies (straight line) — that's <strong>Euclidean distance</strong>. Or you could measure the actual road distance you'd have to walk through city blocks — that's <strong>Manhattan distance</strong>. Or you could ignore the actual distance and just compare the direction you're both facing — that's <strong>cosine similarity</strong>. Same two points, three completely different answers depending on what "distance" means to you.
+      </div>
+
+      <h3>1. Euclidean Distance — the straight line</h3>
+      <p>The length of the shortest straight line between two points, like measuring with a ruler.</p>
+      <div style="font-size: 1.2rem; margin: 15px 0; text-align: center; font-family: monospace;">
+        Formula: &radic;((x<sub>2</sub>&minus;x<sub>1</sub>)&sup2; + (y<sub>2</sub>&minus;y<sub>1</sub>)&sup2;)
+      </div>
+      <p><strong>Example:</strong> Person A has [Age=25, Salary=30,000]. Person B has [Age=28, Salary=34,000].<br>
+      Age difference squared: (28 &minus; 25)&sup2; = 9<br>
+      Salary difference squared: (34000 &minus; 30000)&sup2; = 16,000,000<br>
+      Sum: 16,000,009<br>
+      Square root &approx; 4,000. Notice how the salary difference completely masked the age difference!</p>
+      
+      <figure>
+        <svg width="400" height="200" viewBox="0 0 400 200" style="background:var(--box-bg); border-radius:8px;">
+          <circle cx="100" cy="150" r="6" fill="#1D9E75"/>
+          <text x="90" y="170" fill="#5F6368" font-size="14">A</text>
+          
+          <circle cx="300" cy="50" r="6" fill="#534AB7"/>
+          <text x="310" y="45" fill="#5F6368" font-size="14">B</text>
+          
+          <line x1="100" y1="150" x2="300" y2="50" stroke="#D85A30" stroke-width="3"/>
+          <text x="180" y="90" fill="#D85A30" font-size="14" font-weight="bold">Euclidean Distance</text>
+        </svg>
+      </figure>
+
+      <h3>2. Manhattan Distance — the city block walk</h3>
+      <p>Total distance if you can only move horizontally or vertically, like navigating grid-like city blocks.</p>
+      <div style="font-size: 1.2rem; margin: 15px 0; text-align: center; font-family: monospace;">
+        Formula: |x<sub>2</sub>&minus;x<sub>1</sub>| + |y<sub>2</sub>&minus;y<sub>1</sub>|
+      </div>
+      <p><strong>Example:</strong> Same people A and B.<br>
+      |28 &minus; 25| + |34000 &minus; 30000| = 3 + 4000 = 4,003.</p>
+
+      <figure>
+        <svg width="400" height="200" viewBox="0 0 400 200" style="background:var(--box-bg); border-radius:8px;">
+          <circle cx="100" cy="150" r="6" fill="#1D9E75"/>
+          <text x="90" y="170" fill="#5F6368" font-size="14">A</text>
+          
+          <circle cx="300" cy="50" r="6" fill="#534AB7"/>
+          <text x="310" y="45" fill="#5F6368" font-size="14">B</text>
+          
+          <path d="M 100,150 L 300,150 L 300,50" fill="none" stroke="#D85A30" stroke-width="3" stroke-dasharray="8,4"/>
+          <text x="210" y="170" fill="#D85A30" font-size="14" font-weight="bold">Manhattan Distance</text>
+        </svg>
+      </figure>
+
+      <h3>3. Cosine Similarity — comparing direction, not distance</h3>
+      <p>Measures the angle between two vectors, not how far apart they are. Two documents that use the same words in the same proportions have a cosine similarity close to 1 (meaning the angle is 0&deg;), even if one is much longer than the other.</p>
+      <div class="box example">
+        <span class="box-title">Why it matters</span>
+        Netflix doesn't care that you watched 500 movies and your friend watched 50. It cares about whether you both liked action movies and disliked horror. That directional preference is exactly what cosine similarity measures.
+      </div>
+
+      <figure>
+        <svg width="500" height="200" viewBox="0 0 500 200">
+          <g transform="translate(0,0)">
+            <!-- High Similarity -->
+            <line x1="50" y1="150" x2="200" y2="120" stroke="#1D9E75" stroke-width="3" marker-end="url(#arrow-teal)"/>
+            <line x1="50" y1="150" x2="100" y2="140" stroke="#534AB7" stroke-width="3" marker-end="url(#arrow-purple)"/>
+            <text x="120" y="180" fill="#5F6368" font-size="14" font-weight="bold">High cosine similarity</text>
+            <text x="120" y="195" fill="#5F6368" font-size="12">(Same direction)</text>
+          </g>
+          <g transform="translate(250,0)">
+            <!-- Low Similarity -->
+            <line x1="50" y1="150" x2="180" y2="130" stroke="#1D9E75" stroke-width="3" marker-end="url(#arrow-teal)"/>
+            <line x1="50" y1="150" x2="80" y2="40" stroke="#534AB7" stroke-width="3" marker-end="url(#arrow-purple)"/>
+            <text x="120" y="180" fill="#5F6368" font-size="14" font-weight="bold">Low cosine similarity</text>
+            <text x="120" y="195" fill="#5F6368" font-size="12">(Different directions)</text>
+          </g>
+          <defs>
+            <marker id="arrow-teal" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#1D9E75"/>
+            </marker>
+            <marker id="arrow-purple" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#534AB7"/>
+            </marker>
+          </defs>
+        </svg>
+      </figure>
+
+      <div class="box">
+        <span class="box-title">Which one should I use?</span>
+        <ul>
+          <li><strong>Euclidean</strong> &rarr; when features are on the same scale, spatial data, image pixels.</li>
+          <li><strong>Manhattan</strong> &rarr; when outliers are a concern, or values are naturally grid-based.</li>
+          <li><strong>Cosine</strong> &rarr; when magnitude doesn't matter, text data, recommendation systems.</li>
+        </ul>
+      </div>
+
+      <div class="box key-point">
+        <span class="box-title">Key Insight</span>
+        K-Means uses Euclidean distance by default. This is why feature scaling is not optional — it's mandatory. We'll cover exactly why that is next.
+      </div>
+
+      <div style="background-color: var(--box-bg); padding: 15px; border-radius: 4px; text-align: center; color: var(--text-light); margin-top: 30px; font-weight: 500;">
+        Now that you understand distance metrics, let's see why scaling matters before we measure any distances &rarr;
+      </div>
+    </div>
+  </section>

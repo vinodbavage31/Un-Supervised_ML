@@ -1,0 +1,106 @@
+  <section id="scaling">
+    <div class="container">
+      <h2>Feature Scaling</h2>
+      <p>Now that you understand how distance is measured, you can see exactly why feature scaling is critical. Let's make the problem concrete.</p>
+      
+      <div class="analogy">
+        Suppose you are grouping people by two features: Age (values between 20 and 60) and Annual Salary (values between 200,000 and 2,000,000 rupees). When K-Means calculates distance, the salary difference between two people might be 500,000 rupees. The age difference might be 5 years. Which dominates the distance calculation? Salary — completely. The algorithm effectively ignores age. Your "age" feature has become invisible.
+      </div>
+
+      <figure class="flex-row" style="margin: 2rem 0; justify-content: center;">
+        <div style="text-align: center;">
+          <svg width="250" height="250" viewBox="0 -10 250 260" style="background:var(--box-bg); border-radius:8px; border:1px solid #E0E0E0;">
+            <!-- Unscaled -->
+            <!-- Age (0-60) is tiny, Salary (0-2M) is huge -->
+            <!-- Axes -->
+            <line x1="30" y1="220" x2="220" y2="220" stroke="#999" stroke-width="2"/> <!-- Age axis (short variance) -->
+            <line x1="30" y1="220" x2="30" y2="20" stroke="#999" stroke-width="2"/> <!-- Salary axis (long variance) -->
+            <text x="230" y="225" font-size="12" fill="#999">Age</text>
+            <text x="30" y="10" font-size="12" fill="#999" text-anchor="middle">Salary</text>
+            
+            <circle cx="120" cy="50" r="4" fill="#1D9E75"/>
+            <circle cx="125" cy="180" r="4" fill="#534AB7"/>
+            <circle cx="130" cy="40" r="4" fill="#1D9E75"/>
+            <circle cx="115" cy="190" r="4" fill="#534AB7"/>
+            <circle cx="120" cy="120" r="4" fill="#D85A30"/>
+            <circle cx="125" cy="130" r="4" fill="#D85A30"/>
+            
+            <path d="M 120,50 L 125,180" fill="none" stroke="#D85A30" stroke-width="2" stroke-dasharray="4"/>
+          </svg>
+          <figcaption style="margin-top: 10px; font-weight: 600; color: #D85A30;">Before: Age is invisible — salary dominates</figcaption>
+        </div>
+        <div style="text-align: center;">
+          <svg width="250" height="250" viewBox="0 -10 250 260" style="background:var(--box-bg); border-radius:8px; border:1px solid #E0E0E0;">
+            <!-- Scaled -->
+            <line x1="30" y1="220" x2="220" y2="220" stroke="#999" stroke-width="2"/>
+            <line x1="30" y1="220" x2="30" y2="20" stroke="#999" stroke-width="2"/>
+            <text x="230" y="225" font-size="12" fill="#999">Age</text>
+            <text x="30" y="10" font-size="12" fill="#999" text-anchor="middle">Salary</text>
+            
+            <circle cx="70" cy="160" r="4" fill="#1D9E75"/>
+            <circle cx="180" cy="70" r="4" fill="#534AB7"/>
+            <circle cx="90" cy="150" r="4" fill="#1D9E75"/>
+            <circle cx="190" cy="80" r="4" fill="#534AB7"/>
+            <circle cx="80" cy="60" r="4" fill="#D85A30"/>
+            <circle cx="170" cy="180" r="4" fill="#D85A30"/>
+          </svg>
+          <figcaption style="margin-top: 10px; font-weight: 600; color: #1D9E75;">After: Both features contribute equally</figcaption>
+        </div>
+      </figure>
+
+      <h3>StandardScaler — Centering and Scaling</h3>
+      <p>StandardScaler transforms each feature so that it has a mean of 0 and a standard deviation of 1. Here is exactly how it is calculated:</p>
+      <div class="box" style="font-family: monospace; font-size: 0.95rem;">
+        Raw ages: [22, 25, 47, 52, 46, 56]<br><br>
+        <strong>Step 1: Calculate mean</strong> &rarr; (22+25+47+52+46+56) / 6 = 41.3<br>
+        <strong>Step 2: Calculate standard deviation</strong> &rarr; &sigma; &approx; 13.1<br>
+        <strong>Step 3: Scale each value</strong> &rarr; (value &minus; mean) / std_dev<br>
+        &bull; (22 &minus; 41.3) / 13.1 = -1.47<br>
+        &bull; (25 &minus; 41.3) / 13.1 = -1.24<br>
+        ...<br><br>
+        Scaled values: [-1.47, -1.24, +0.43, +0.82, +0.36, +1.11]
+      </div>
+      <p><strong>Result:</strong> Now the values are centered around 0 and comparable. Age and salary are on equal footing.</p>
+
+      <h3>MinMaxScaler — Squishing between [0, 1]</h3>
+      <p>MinMaxScaler squishes all values to strictly lie between 0 and 1.</p>
+      <div class="box" style="font-family: monospace; font-size: 0.95rem;">
+        Formula: (value &minus; min) / (max &minus; min)<br><br>
+        Raw ages min=22, max=56.<br>
+        &bull; Age 22 &rarr; (22 &minus; 22) / (56 &minus; 22) = 0.0<br>
+        &bull; Age 56 &rarr; (56 &minus; 22) / (56 &minus; 22) = 1.0<br>
+        &bull; Age 47 &rarr; (47 &minus; 22) / (56 &minus; 22) = 0.74<br>
+      </div>
+      <p>Use MinMaxScaler when you know your data has no extreme outliers and you specifically want bounded values between 0 and 1.</p>
+
+      <div class="flex-row" style="margin-top: 2rem;">
+        <div class="box comparison flex-col">
+          <span class="box-title">StandardScaler vs MinMaxScaler</span>
+          <ul>
+            <li><strong>StandardScaler:</strong> better when data has outliers; result is not bounded to a specific range.</li>
+            <li><strong>MinMaxScaler:</strong> better when no outliers exist; result is always exactly between 0 and 1.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="box warning">
+        <span class="box-title">Common Mistake</span>
+        The most common clustering mistake: running K-Means on unscaled data, getting weird horizontal or vertical clusters heavily skewed towards one feature, and concluding that K-Means "doesn't work". It works perfectly — your data simply needs to be scaled first.
+      </div>
+
+      <div class="playground">
+        <div class="playground-instruction">Try it yourself — toggle between Unscaled and Scaled data</div>
+        <div class="stepper-controls" style="margin-bottom: 15px;">
+          <button id="scale-toggle-btn" class="secondary">Show Scaled Data</button>
+        </div>
+        <p id="scale-status-label" style="text-align: center; font-weight: 600; color: var(--coral); margin-bottom: 15px;">
+          Unscaled: Salary dominates the distance calculation. Wrong clusters are found.
+        </p>
+        <canvas id="scaling-canvas" width="600" height="300" style="display: block; margin: 0 auto;"></canvas>
+      </div>
+
+      <div style="background-color: var(--box-bg); padding: 15px; border-radius: 4px; text-align: center; color: var(--text-light); margin-top: 30px; font-weight: 500;">
+        With scaled data ready, let's explore how K-Means actually works step by step &rarr;
+      </div>
+    </div>
+  </section>

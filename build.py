@@ -8,10 +8,13 @@ html_files = [
     "nav.html",
     "hero.html",
     "overview.html",
+    "distance.html",
+    "scaling.html",
     "kmeans.html",
     "dbscan.html",
     "hierarchical.html",
     "gmm.html",
+    "curse.html",
     "pca.html",
     "tsne.html",
     "comparison.html",
@@ -20,10 +23,12 @@ html_files = [
 
 js_files = [
     "hero.js",
+    "scaling.js",
     "kmeans.js",
     "dbscan.js",
     "hierarchical.js",
     "gmm.js",
+    "curse.js",
     "pca.js",
     "tsne.js",
     "nav.js"
